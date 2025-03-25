@@ -2,15 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AQIData extends Model
 {
-    use HasFactory;
+    protected $table = 'aqi_data';
+    
+    protected $fillable = [
+        'sensor_id', 'aqi_level', 'pm25', 'pm10', 
+        'o3', 'no2', 'so2', 'co'
+    ];
 
-    protected $table = 'aqi_data';  // Ensure correct table name
-    protected $fillable = ['sensor_id', 'aqi_level'];
+    public function sensor(): BelongsTo
+    {
+        return $this->belongsTo(Sensor::class);
+    }
 }
-
-
