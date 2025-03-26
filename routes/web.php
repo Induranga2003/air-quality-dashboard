@@ -14,7 +14,7 @@ Route::get('/', function () {
 });
 
 
-=======
+
 Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
 Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
 
