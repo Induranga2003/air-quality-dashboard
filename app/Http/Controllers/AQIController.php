@@ -2,31 +2,73 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Sensor;
+use App\Models\AQIData;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AQIController extends Controller
 {
-    /**
-     * Fetch historical AQI data for a specific sensor.
-     *
-     * @param  int  $sensorId
-     * @return \Illuminate\Http\JsonResponse
-     */
-    public function getAQIHistory($sensorId)
+    public function getSensorsWithAqi(Request $request)
     {
-        // Fetch historical AQI data for the given sensor
-        $aqiData = DB::table('aqi_readings')
-            ->where('sensor_id', $sensorId) // Filter by sensor_id
-            ->orderBy('recorded_at', 'ASC') // Order by recorded_at in ascending order
-            ->get(['recorded_at', 'aqi']); // Select the relevant columns
+        $range = $request->query('range', '24h');
+        
+        $sensors = Sensor::with(['latestAqiData'])->get()->map(function($sensor) {
+            $latest = $sensor->latestAqiData;
+            return [
+                'id' => $sensor->id,
+                'name' => $sensor->name,
+                'latitude' => $sensor->latitude,
+                'longitude' => $sensor->longitude,
+                'aqi_level' => $latest->aqi_level ?? 0,
+                'pm25' => $latest->pm25 ?? 0,
+                'pm10' => $latest->pm10 ?? 0,
+                'o3' => $latest->o3 ?? 0,
+                'no2' => $latest->no2 ?? 0,
+                'so2' => $latest->so2 ?? 0,
+                'co' => $latest->co ?? 0,
+                'updated_at' => $latest->created_at ?? now()
+            ];
+        });
 
-        // If no data is found, return a message saying so
-        if ($aqiData->isEmpty()) {
-            return response()->json(['message' => 'No historical data available for this sensor.']);
+        return response()->json(['sensors' => $sensors]);
+    }
+
+    public function getAqiHistory(Sensor $sensor, Request $request)
+    {
+        $range = $request->query('range', '24h');
+        
+        $query = AQIData::where('sensor_id', $sensor->id);
+        
+        switch ($range) {
+            case '7d':
+                $query->where('created_at', '>=', now()->subDays(7));
+                break;
+            case '1m':
+                $query->where('created_at', '>=', now()->subMonth());
+                break;
+            default: // 24h
+                $query->where('created_at', '>=', now()->subDay());
         }
-
-        // Return the AQI data as JSON
-        return response()->json($aqiData);
+        
+        $history = $query->orderBy('created_at')->get([
+            'aqi_level',
+            'pm25',
+            'pm10',
+            'o3',
+            'no2',
+            'so2',
+            'co',
+            'created_at'
+        ]);
+        
+        return response()->json([
+            'sensor' => [
+                'id' => $sensor->id,
+                'name' => $sensor->name,
+                'latitude' => $sensor->latitude,
+                'longitude' => $sensor->longitude
+            ],
+            'history' => $history
+        ]);
     }
 }
