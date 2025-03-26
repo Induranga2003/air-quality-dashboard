@@ -1,14 +1,20 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SensorController;
 use App\Http\Controllers\AQIDataController;
 use App\Http\Controllers\AQIController;
+use App\Http\Livewire\SensorManagement;
+use App\Http\Livewire\UserManagement;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Admin routes
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/admin/sensors', SensorManagement::class)->name('admin.sensors');
+    Route::get('/admin/users', UserManagement::class)->name('admin.users');
+});
 
 Route::get('/map', function () {
     return view('map');
