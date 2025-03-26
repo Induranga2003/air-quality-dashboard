@@ -7,160 +7,268 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-        #map { height: 100vh; width: 100%; }
+    body { 
+        margin: 0; 
+        padding: 0; 
+        font-family: 'Segoe UI', Roboto, sans-serif; 
+    }
+
+    #map { 
+        height: 100vh; 
+        width: 100%; 
+    }
+    
+    /* Top Bar Styling */
+    .top-bar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        background: rgba(31, 41, 55, 0.8);
+        backdrop-filter: blur(12px);
+        padding: 15px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .top-bar h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        padding-left: 10px;
+        background: linear-gradient(to right, #10b981, #3b82f6);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    #current-time {
+        font-size: 1rem;
+        font-weight: bold;
+        color: white;
+        padding-left: 1100px;
+    }
+    
+    /* Popup Styles */
+    .aqi-popup {
+        min-width: 320px;
+        max-width: 350px;
+        padding: 15px;
+        box-sizing: border-box;
+    }
+    
+    .aqi-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+    
+    .aqi-indicator {
+        font-size: 16px;
+        font-weight: bold;
+        padding: 8px 16px;
+        border-radius: 20px;
+        color: white;
+        text-align: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin: 10px 0;
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .pollutant-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 12px 0;
+    }
+    
+    .pollutant-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 12px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: transform 0.2s;
+    }
+    
+    .pollutant-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .pollutant-name {
+        font-weight: 600;
+        color: #495057;
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+    
+    .pollutant-value {
+        font-size: 15px;
+        color: #212529;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+    
+    .pollutant-unit {
+        font-size: 11px;
+        color: #6c757d;
+        margin-left: 3px;
+    }
+    
+    .timestamp {
+        font-size: 12px;
+        color: #6c757d;
+        text-align: right;
+        margin-top: 10px;
+    }
+    
+    .sensor-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin-right: 10px;
+    }
+    
+    /* Legend Styles */
+    #legend {
+        position: absolute;
+        bottom: 30px;
+        right: 10px;
+        z-index: 1000;
+        background: white;
+        padding: 12px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        max-width: 220px;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin: 6px 0;
+        font-size: 13px;
+    }
+    
+    .legend-color {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+        border-radius: 3px;
+        border: 1px solid rgba(0,0,0,0.1);
+    }
+    
+    /* Time Controls */
+    .time-controls {
+        position: absolute;
+        top: 80px;
+        left: 15px;
+        z-index: 1000;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        padding: 5px;
+        display: flex;
+        gap: 5px;
+    }
+    
+    .time-btn {
+        border: none;
+        background: #f0f0f0;
+        padding: 5px 12px;
+        font-size: 13px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .time-btn.active {
+        background: #4b6cb7;
+        color: white;
+    }
+    
+    /* Pollutant Tabs */
+    .pollutant-tabs {
+        display: flex;
+        gap: 5px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+    
+    .tab-btn {
+        padding: 5px 12px;
+        border: none;
+        background: #f0f0f0;
+        border-radius: 15px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .tab-btn.active {
+        background: #4b6cb7;
+        color: white;
+    }
+    
+    /* Loading Indicator */
+    .loading-spinner {
+        border: 3px solid rgba(0,0,0,0.1);
+        border-radius: 50%;
+        border-top: 3px solid #4b6cb7;
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+    }
+    
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    /* Leaflet Popup Adjustments */
+    .leaflet-popup-content-wrapper {
+        border-radius: 8px !important;
+        padding: 0 !important;
+    }
+    
+    .leaflet-popup-content {
+        margin: 0 !important;
+        width: auto !important;
         
-        /* Modern Popup Styles */
-        .aqi-popup {
-  width: 100%;
-  padding: 15px;
-  box-sizing: border-box;
+    }
+
+    .leaflet-control-zoom {
+    position: absolute !important;
+    bottom: 660px;
+    left: 0px;
+    top: auto !important;
 }
-        .aqi-header { 
-            display: flex; 
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-        .aqi-indicator {
-            font-size: 16px;
-            font-weight: bold;
-            padding: 8px 16px;
-            border-radius: 20px;
-            color: white;
-            text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin: 5px 0;
-        }
-        .pollutant-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 12px 0;
-        }
-        .pollutant-card {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 10px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            transition: transform 0.2s;
-        }
-        .pollutant-card:hover {
-            transform: translateY(-2px);
-        }
-        .pollutant-name {
-            font-weight: 600;
-            color: #495057;
-            font-size: 13px;
-        }
-        .pollutant-value {
-            font-size: 15px;
-            color: #212529;
-            font-weight: 600;
-        }
-        .pollutant-unit {
-            font-size: 11px;
-            color: #6c757d;
-        }
-        .timestamp {
-            font-size: 12px;
-            color: #6c757d;
-            text-align: right;
-        }
-        .sensor-name {
-            font-size: 18px;
-            font-weight: 600;
-            color: #212529;
-        }
-        
-        /* Modern Legend */
-        #legend {
-            position: absolute;
-            bottom: 30px;
-            right: 10px;
-            z-index: 1000;
-            background: white;
-            padding: 12px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            max-width: 220px;
-        }
-        .legend-item { 
-            display: flex; 
-            align-items: center; 
-            margin: 6px 0;
-            font-size: 13px;
-        }
-        .legend-color { 
-            width: 18px; 
-            height: 18px; 
-            margin-right: 8px;
-            border-radius: 3px;
-            border: 1px solid rgba(0,0,0,0.1);
-        }
-        
-        /* Time Controls */
-        .time-controls {
-            position: absolute;
-            top: 80px;
-            left: 15px;
-            z-index: 1000;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-            padding: 5px;
-        }
-        .time-btn {
-            border: none;
-            background: none;
-            padding: 5px 12px;
-            font-size: 13px;
-            border-radius: 5px;
-            margin: 2px;
-        }
-        .time-btn.active {
-            background: #4b6cb7;
-            color: white;
-        }
-        
-        /* Pollutant Tabs */
-        .pollutant-tabs {
-            display: flex;
-            gap: 5px;
-            justify-content: center;
-            margin-top: 15px;
-        }
-        .tab-btn {
-            padding: 5px 12px;
-            border: none;
-            background: #f0f0f0;
-            border-radius: 15px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .tab-btn.active {
-            background: #4b6cb7;
-            color: white;
-        }
-        
-        /* Loading Indicator */
-        .loading-spinner {
-            border: 3px solid rgba(0,0,0,0.1);
-            border-radius: 50%;
-            border-top: 3px solid #4b6cb7;
-            width: 30px;
-            height: 30px;
-            animation: spin 1s linear infinite;
-            margin: 20px auto;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    </style>
+    
+    /* Button Styles */
+    .btn-outline-primary {
+        border: 1px solid #4b6cb7;
+        color: #4b6cb7;
+        transition: all 0.2s;
+    }
+    
+    .btn-outline-primary:hover {
+        background: #4b6cb7;
+        color: white;
+    }
+</style>
 </head>
 <body>
+    <div class="top-bar">
+        <h1>Colombo AirTracker</h1>
+        <div id="current-time"></div>
+    </div>
+
     <div id="map"></div>
     
     <!-- AQI Color Legend -->
@@ -528,9 +636,16 @@
             };
             attribution.addTo(map);
         });
+        function updateTime() {
+        const now = new Date();
+        const formattedTime = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit'});
+        document.getElementById('current-time').textContent = formattedTime;
+    }
+    
+    setInterval(updateTime, 1000);
+    updateTime();
 
 
-        
     </script>
 </body>
 </html>
