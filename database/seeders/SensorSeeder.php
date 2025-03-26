@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use App\Models\Sensor;
 use Carbon\Carbon;
 
-class EnhancedSensorsSeeder extends Seeder
+class SensorSeeder extends Seeder
 {
     public function run()
     {
@@ -56,7 +56,7 @@ class EnhancedSensorsSeeder extends Seeder
             Sensor::where('name', $name)->update($data);
         }
 
-      
+        // Add new strategic sensor locations
         $newSensors = [
             [
                 'name' => 'Kolonnawa Industrial',
@@ -104,7 +104,7 @@ class EnhancedSensorsSeeder extends Seeder
             ]
         ];
 
-        
+        // Insert new sensors only if they don't exist
         foreach ($newSensors as $sensor) {
             Sensor::firstOrCreate(
                 ['name' => $sensor['name']],
