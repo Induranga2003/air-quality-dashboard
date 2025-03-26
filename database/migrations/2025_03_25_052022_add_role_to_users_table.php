@@ -10,23 +10,19 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up()
-{
-    Schema::create('aqi_data', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('sensor_id')->constrained();
-        $table->integer('aqi_value');
-        $table->timestamp('recorded_at');
-        $table->timestamps();
-    });
-}
-
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('role')->default('admin'); // Add a default role
+        });
+    }
     
-
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::dropIfExists('a_q_i_data');
+        Schema::table('users', function (Blueprint $table) {
+            //
+        });
     }
 };
