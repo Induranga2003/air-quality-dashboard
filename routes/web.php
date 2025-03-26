@@ -1,5 +1,4 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SensorController;
 use App\Http\Controllers\AQIDataController;
@@ -9,12 +8,16 @@ use App\Http\Livewire\UserManagement;
 
 
 
+
 Route::get('/', function () {
     return view('welcome');
 });
 
+
+
 Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
 Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
+
 
 // Admin routes
 Route::middleware(['auth', 'role:admin'])->group(function () {

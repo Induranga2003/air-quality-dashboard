@@ -1,7 +1,15 @@
 <x-guest-layout>
     <x-authentication-card>
-        <x-slot name="logo">
+
+        <!-- logo  -->
+         
+        <!-- <x-slot name="logo">
             <x-authentication-card-logo />
+        </x-slot> -->
+
+        <!-- change logo in using local image -->
+        <x-slot name="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="My Logo" class="w-20 h-20">
         </x-slot>
 
         <x-validation-errors class="mb-4" />
