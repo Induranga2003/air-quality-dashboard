@@ -5,53 +5,91 @@ namespace App\Console\Commands;
 use App\Models\Sensor;
 use App\Models\AQIData;
 use Illuminate\Console\Command;
+use Carbon\Carbon;
 
 class GenerateAqiData extends Command
 {
     protected $signature = 'aqi:generate';
-    protected $description = 'Generate simulated AQI data';
+    protected $description = 'Generate simulated AQI data for all sensors';
 
     public function handle()
     {
-        // Ensure sensors exist
-        if (Sensor::count() === 0) {
+        $sensors = Sensor::all();
+        
+        if ($sensors->isEmpty()) {
             $this->createDefaultSensors();
+            $sensors = Sensor::all();
         }
 
-        // Generate realistic but varying data
-        Sensor::all()->each(function($sensor) {
-            $currentHour = now()->hour;
-            
-            // Base values with diurnal variation (higher during daytime)
-            $baseAQI = rand(30, 70) + ($currentHour > 6 && $currentHour < 20 ? rand(0, 30) : 0);
-            
-            AQIData::create([
-                'sensor_id' => $sensor->id,
-                'aqi_level' => $this->calculateRealisticAQI($baseAQI),
-                'pm25' => rand(5, 85) * 1.0,
-                'pm10' => rand(10, 120) * 1.0,
-                'o3' => rand(1, 80) / 100,
-                'no2' => rand(5, 60) / 100,
-                'so2' => rand(2, 40) / 100,
-                'co' => rand(1, 50) / 10
-            ]);
-        });
+        foreach ($sensors as $sensor) {
+            $this->generateSensorReading($sensor);
+        }
 
-        $this->info('Generated AQI data for all sensors');
+        $this->info('Generated AQI data for '.$sensors->count().' sensors');
     }
 
-    protected function calculateRealisticAQI($base) {
-        // Add some randomness but keep within realistic ranges
-        return max(0, min(300, $base + rand(-10, 10)));
+    protected function generateSensorReading($sensor)
+    {
+        // Base values with realistic variations
+        $baseAQI = $this->calculateBaseAQI($sensor);
+        
+        AQIData::create([
+            'sensor_id' => $sensor->id,
+            'aqi_level' => $this->calculateRealisticAQI($baseAQI),
+            'pm25' => $this->calculatePollutantValue(5, 85, 'pm25', $sensor),
+            'pm10' => $this->calculatePollutantValue(10, 120, 'pm10', $sensor),
+            'o3' => $this->calculatePollutantValue(1, 80, 'o3', $sensor) / 100,
+            'no2' => $this->calculatePollutantValue(5, 60, 'no2', $sensor) / 100,
+            'so2' => $this->calculatePollutantValue(2, 40, 'so2', $sensor) / 100,
+            'co' => $this->calculatePollutantValue(1, 50, 'co', $sensor) / 10,
+        ]);
     }
 
-    protected function createDefaultSensors() {
+    protected function calculateBaseAQI($sensor)
+    {
+        // Location-based variations
+        $locationFactor = match(true) {
+            str_contains($sensor->name, 'Industrial') => rand(15, 25),
+            str_contains($sensor->name, 'Traffic') => rand(10, 20),
+            default => rand(5, 15)
+        };
+        
+        // Time-based variations (higher during daytime)
+        $hour = now()->hour;
+        $timeFactor = ($hour > 6 && $hour < 20) ? rand(10, 30) : rand(0, 10);
+        
+        return rand(30, 50) + $locationFactor + $timeFactor;
+    }
+
+    protected function calculatePollutantValue($min, $max, $pollutant, $sensor)
+    {
+        $base = rand($min, $max);
+        
+        // Apply location-specific factors
+        if (str_contains($sensor->name, 'Industrial') && in_array($pollutant, ['pm25', 'pm10', 'so2'])) {
+            $base *= 1.3;
+        }
+        if (str_contains($sensor->name, 'Traffic') && in_array($pollutant, ['pm25', 'no2', 'co'])) {
+            $base *= 1.4;
+        }
+        
+        return round($base, 2);
+    }
+
+    protected function calculateRealisticAQI($base)
+    {
+        return max(0, min(300, $base + rand(-5, 5)));
+    }
+
+    protected function createDefaultSensors()
+    {
         $locations = [
-            ['Colombo Fort', 6.9344, 79.8428],
-            ['Dehiwala', 6.8400, 79.8712],
-            ['Bambalapitiya', 6.8958, 79.8575],
-            ['Nugegoda', 6.8636, 79.8956],
-            ['Rajagiriya', 6.9100, 79.8875]
+            ['Colombo Fort', 6.9344, 79.8428, 'Traffic'],
+            ['Dehiwala', 6.8400, 79.8712, 'Residential'],
+            ['Bambalapitiya', 6.8958, 79.8575, 'Coastal'],
+            ['Nugegoda', 6.8636, 79.8956, 'Commercial'],
+            ['Rajagiriya', 6.9100, 79.8875, 'Residential'],
+            ['Kolonnawa Industrial', 6.9286, 79.8918, 'Industrial']
         ];
 
         foreach ($locations as $loc) {
@@ -59,6 +97,7 @@ class GenerateAqiData extends Command
                 'name' => $loc[0],
                 'latitude' => $loc[1],
                 'longitude' => $loc[2],
+                'location_type' => $loc[3],
                 'active' => true
             ]);
         }

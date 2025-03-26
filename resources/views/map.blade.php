@@ -1,96 +1,162 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Colombo AQI Dashboard</title>
+    <title>Colombo Air Quality Dashboard</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <style>
-        body { margin: 0; padding: 0; font-family: Arial; }
+        body { margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
         #map { height: 100vh; width: 100%; }
         
-        /* Popup Styles */
-        .aqi-popup { min-width: 320px; }
+        /* Modern Popup Styles */
+        .aqi-popup {
+  width: 100%;
+  padding: 15px;
+  box-sizing: border-box;
+}
         .aqi-header { 
             display: flex; 
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
         }
-        .aqi-value {
-            font-size: 24px;
+        .aqi-indicator {
+            font-size: 16px;
             font-weight: bold;
-            padding: 8px 12px;
-            border-radius: 4px;
+            padding: 8px 16px;
+            border-radius: 20px;
             color: white;
             text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin: 5px 0;
         }
         .pollutant-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin: 10px 0;
+            gap: 10px;
+            margin: 12px 0;
         }
         .pollutant-card {
             background: #f8f9fa;
-            border-radius: 6px;
-            padding: 8px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .pollutant-card:hover {
+            transform: translateY(-2px);
         }
         .pollutant-name {
-            font-weight: bold;
+            font-weight: 600;
             color: #495057;
-            font-size: 14px;
+            font-size: 13px;
         }
         .pollutant-value {
-            font-size: 16px;
+            font-size: 15px;
             color: #212529;
+            font-weight: 600;
         }
         .pollutant-unit {
-            font-size: 12px;
+            font-size: 11px;
             color: #6c757d;
         }
         .timestamp {
             font-size: 12px;
             color: #6c757d;
             text-align: right;
-            margin-top: 8px;
         }
         .sensor-name {
             font-size: 18px;
-            font-weight: bold;
+            font-weight: 600;
             color: #212529;
         }
         
-        /* Legend */
+        /* Modern Legend */
         #legend {
             position: absolute;
             bottom: 30px;
             right: 10px;
             z-index: 1000;
             background: white;
-            padding: 10px;
-            border-radius: 5px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            max-width: 220px;
         }
         .legend-item { 
             display: flex; 
             align-items: center; 
-            margin: 5px 0;
+            margin: 6px 0;
+            font-size: 13px;
         }
         .legend-color { 
-            width: 20px; 
-            height: 20px; 
+            width: 18px; 
+            height: 18px; 
             margin-right: 8px;
-            border: 1px solid #ddd;
+            border-radius: 3px;
+            border: 1px solid rgba(0,0,0,0.1);
         }
         
         /* Time Controls */
         .time-controls {
             position: absolute;
-            top: 10px;
-            left: 50px;
+            top: 80px;
+            left: 15px;
             z-index: 1000;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            padding: 5px;
+        }
+        .time-btn {
+            border: none;
+            background: none;
+            padding: 5px 12px;
+            font-size: 13px;
+            border-radius: 5px;
+            margin: 2px;
+        }
+        .time-btn.active {
+            background: #4b6cb7;
+            color: white;
+        }
+        
+        /* Pollutant Tabs */
+        .pollutant-tabs {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+        .tab-btn {
+            padding: 5px 12px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #4b6cb7;
+            color: white;
+        }
+        
+        /* Loading Indicator */
+        .loading-spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-radius: 50%;
+            border-top: 3px solid #4b6cb7;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
     </style>
 </head>
@@ -99,7 +165,7 @@
     
     <!-- AQI Color Legend -->
     <div id="legend">
-        <h6>AQI Legend</h6>
+        <h6 style="margin-bottom: 10px;">AQI Scale</h6>
         <div class="legend-item">
             <div class="legend-color" style="background:#009966;"></div>
             <span>Good (0-50)</span>
@@ -128,13 +194,12 @@
     
     <!-- Time Range Controls -->
     <div class="time-controls btn-group">
-        <button class="btn btn-sm btn-primary" onclick="loadData('24h')">24 Hours</button>
-        <button class="btn btn-sm btn-primary" onclick="loadData('7d')">7 Days</button>
-        <button class="btn btn-sm btn-primary" onclick="loadData('1m')">1 Month</button>
+        <button class="time-btn active" onclick="loadData('24h', this)">24H</button>
+        <button class="time-btn" onclick="loadData('7d', this)">7D</button>
+        <button class="time-btn" onclick="loadData('1m', this)">1M</button>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script>
         // Initialize map centered on Colombo
         const map = L.map('map').setView([6.9271, 79.8612], 12);
@@ -144,6 +209,7 @@
         
         let markers = [];
         let currentChart = null;
+        let currentTimeRange = '24h';
 
         // AQI color scale
         function getAqiColor(aqi) {
@@ -178,8 +244,32 @@
             return `${parseFloat(value).toFixed(2)} <span class="pollutant-unit">${units[pollutant]}</span>`;
         }
 
+        // Get time range label
+        function getTimeRangeLabel(range) {
+            const icons = {
+                '24h': '⏱️',
+                '7d': '📅',
+                '1m': '🗓️'
+            };
+            return `${icons[range]} ${range === '24h' ? 'Last 24 Hours' : 
+                   range === '7d' ? 'Last 7 Days' : 'Last Month'}`;
+        }
+
         // Load sensor data
-        function loadData(timeRange = '24h') {
+        function loadData(timeRange = '24h', button = null) {
+            currentTimeRange = timeRange;
+            
+            // Update active time button
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (button) button.classList.add('active');
+            
+            // Show loading state
+            markers.forEach(marker => {
+                marker.bindPopup('<div class="text-center py-3"><div class="loading-spinner"></div><p>Loading data...</p></div>').openPopup();
+            });
+            
             axios.get(`/api/sensors-with-aqi?range=${timeRange}`)
                 .then(response => {
                     // Clear existing markers
@@ -191,15 +281,16 @@
                         const aqi = sensor.aqi_level;
                         const color = getAqiColor(aqi);
                         
-                        // Create marker
+                        // Create marker with circle
                         const marker = L.circleMarker(
                             [parseFloat(sensor.latitude), parseFloat(sensor.longitude)],
                             {
-                                radius: 12,
+                                radius: 14,
                                 fillColor: color,
                                 color: "#333",
                                 weight: 1,
-                                fillOpacity: 0.8
+                                fillOpacity: 0.8,
+                                className: 'aqi-marker'
                             }
                         ).addTo(map);
                         
@@ -208,12 +299,12 @@
                             <div class="aqi-popup">
                                 <div class="aqi-header">
                                     <div class="sensor-name">${sensor.name}</div>
-                                    <div class="aqi-value" style="background: ${color}">
-                                        ${aqi}
-                                    </div>
                                 </div>
-                                <div style="text-align:center;margin-bottom:8px;">
-                                    ${getAqiDescription(aqi)} Air Quality
+                                
+                                <div class="d-flex justify-content-center mb-2">
+                                    <div class="aqi-indicator" style="background: ${color}">
+                                        ${aqi} AQI • ${getAqiDescription(aqi)}
+                                    </div>
                                 </div>
                                 
                                 <div class="pollutant-grid">
@@ -254,10 +345,106 @@
                 });
         }
 
+        // Modern WAQI-style chart rendering
+        function renderWAQIChart(history, timeRange, metric) {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            
+            if (currentChart) {
+                currentChart.destroy();
+            }
+            
+            // Determine chart type based on time range
+            const isHourly = timeRange === '24h';
+            
+            // Prepare data
+            const labels = history.map(item => 
+                isHourly 
+                    ? new Date(item.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : new Date(item.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })
+            );
+            
+            const data = history.map(item => metric === 'aqi' ? item.aqi_level : item[metric]);
+            const borderColor = metric === 'aqi' 
+                ? history.map(item => getAqiColor(item.aqi_level))
+                : '#4b6cb7';
+            
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: metric.toUpperCase(),
+                        data: data,
+                        borderColor: borderColor,
+                        backgroundColor: metric === 'aqi' 
+                            ? 'rgba(255, 255, 255, 0.1)' 
+                            : 'rgba(75, 108, 183, 0.2)',
+                        borderWidth: 2,
+                        pointBackgroundColor: metric === 'aqi' 
+                            ? history.map(item => getAqiColor(item.aqi_level))
+                            : '#4b6cb7',
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(0,0,0,0.8)',
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 12 },
+                            callbacks: {
+                                label: (context) => {
+                                    return `${metric.toUpperCase()}: ${context.parsed.y}${metric === 'aqi' ? ' AQI' : ''}`;
+                                },
+                                afterLabel: (context) => {
+                                    if (metric === 'aqi') {
+                                        return getAqiDescription(context.parsed.y);
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: metric !== 'aqi',
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            title: { 
+                                display: true, 
+                                text: metric === 'aqi' ? 'AQI Value' : `${metric.toUpperCase()} (µg/m³)`,
+                                color: '#666'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            title: {
+                                display: true,
+                                text: isHourly ? 'Time of Day' : 'Date',
+                                color: '#666'
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    }
+                }
+            });
+        }
+
         // View historical data
         function viewHistory(sensorId, timeRange, button) {
             const popup = button.closest('.leaflet-popup-content');
-            popup.innerHTML = '<div class="text-center py-3">Loading history...</div>';
+            popup.innerHTML = '<div class="text-center py-3"><div class="loading-spinner"></div><p>Loading history...</p></div>';
             
             axios.get(`/api/aqi-history/${sensorId}?range=${timeRange}`)
                 .then(response => {
@@ -274,73 +461,72 @@
                                 </button>
                             </div>
                             
-                            <div class="chart-container" style="height: 200px;">
+                            <div class="d-flex justify-content-center mb-2">
+                                <div class="aqi-indicator" style="background:${getAqiColor(history[history.length-1].aqi_level)}">
+                                    ${history[history.length-1].aqi_level} AQI • ${getAqiDescription(history[history.length-1].aqi_level)}
+                                </div>
+                            </div>
+                            
+                            <div class="chart-container" style="height: 220px; position: relative;">
                                 <canvas id="historyChart"></canvas>
                             </div>
                             
-                            <div class="timestamp mt-2">
-                                Showing: ${timeRange === '24h' ? '24 Hours' : 
-                                          timeRange === '7d' ? '7 Days' : '1 Month'}
+                            <div class="d-flex justify-content-between mt-2">
+                                <div class="time-range-info">
+                                    ${getTimeRangeLabel(timeRange)}
+                                </div>
+                                <div class="timestamp text-muted small">
+                                    Updated: ${new Date(history[history.length-1].created_at).toLocaleString()}
+                                </div>
+                            </div>
+                            
+                            <div class="pollutant-tabs mt-3">
+                                <button class="tab-btn active" onclick="switchChartTab('aqi', this)">AQI</button>
+                                <button class="tab-btn" onclick="switchChartTab('pm25', this)">PM2.5</button>
+                                <button class="tab-btn" onclick="switchChartTab('pm10', this)">PM10</button>
                             </div>
                         </div>
                     `;
                     
-                    // Render chart after popup opens
-                    setTimeout(() => {
-                        const ctx = document.getElementById('historyChart').getContext('2d');
-                        
-                        if (currentChart) {
-                            currentChart.destroy();
-                        }
-                        
-                        currentChart = new Chart(ctx, {
-                            type: 'line',
-                            data: {
-                                labels: history.map(item => 
-                                    new Date(item.created_at).toLocaleTimeString([], 
-                                    { hour: '2-digit', minute: '2-digit' })
-                                ),
-                                datasets: [{
-                                    label: 'AQI',
-                                    data: history.map(item => item.aqi_level),
-                                    borderColor: '#333',
-                                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                                    borderWidth: 2,
-                                    pointBackgroundColor: history.map(item => getAqiColor(item.aqi_level)),
-                                    pointRadius: 3,
-                                    tension: 0.1
-                                }]
-                            },
-                            options: {
-                                responsive: true,
-                                maintainAspectRatio: false,
-                                plugins: {
-                                    legend: { display: false },
-                                    tooltip: {
-                                        callbacks: {
-                                            label: (context) => `AQI: ${context.parsed.y}`
-                                        }
-                                    }
-                                },
-                                scales: {
-                                    y: { 
-                                        beginAtZero: false,
-                                        title: { display: true, text: 'AQI Value' }
-                                    }
-                                }
-                            }
-                        });
-                    }, 100);
+                    // Store history data on container for tab switching
+                    const chartContainer = popup.querySelector('.chart-container');
+                    chartContainer.dataset.history = JSON.stringify(history);
+                    chartContainer.dataset.timeRange = timeRange;
+                    
+                    // Render initial chart
+                    renderWAQIChart(history, timeRange, 'aqi');
                 })
                 .catch(error => {
                     console.error('Error loading history:', error);
-                    popup.innerHTML = '<div class="text-danger">Error loading historical data</div>';
+                    popup.innerHTML = '<div class="text-danger p-3">Error loading historical data. Please try again.</div>';
                 });
+        }
+        
+        // Switch between chart tabs
+        function switchChartTab(metric, button) {
+            const popup = button.closest('.aqi-popup');
+            const tabButtons = popup.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            const chartContainer = popup.querySelector('.chart-container');
+            const history = JSON.parse(chartContainer.dataset.history || '[]');
+            const timeRange = chartContainer.dataset.timeRange || '24h';
+            renderWAQIChart(history, timeRange, metric);
         }
 
         // Initialize when page loads
         document.addEventListener('DOMContentLoaded', () => {
             loadData('24h');
+            
+            // Add map attribution
+            const attribution = L.control({position: 'bottomleft'});
+            attribution.onAdd = function(map) {
+                this._div = L.DomUtil.create('div', 'map-attribution');
+                this._div.innerHTML = '<span style="font-size:11px;">Colombo Air Quality Monitoring</span>';
+                return this._div;
+            };
+            attribution.addTo(map);
         });
     </script>
 </body>
