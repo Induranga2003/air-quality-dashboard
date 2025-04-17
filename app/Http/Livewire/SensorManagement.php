@@ -3,92 +3,148 @@
 namespace App\Http\Livewire;
 
 use Livewire\Component;
-use App\Models\Sensor; // Assuming your sensor model is named Sensor
+use App\Models\Sensor;
+use Livewire\WithPagination;
 
 class SensorManagement extends Component
 {
-    public $sensors; // To store all sensors
-    public $sensorName, $sensorLocation, $sensorId; // Form fields for adding/editing sensors
-    public $editMode = false; // Flag for edit mode
-    public $editSensorId; // To hold the sensor ID being edited
+    use WithPagination;
 
-    // Called when the component is initialized
-    public function mount()
+    public $name;
+    public $latitude;
+    public $longitude;
+    public $active = true;
+    public $editMode = false;
+    public $sensorId;
+    public $searchQuery = '';
+    public $showMap = false;
+    public $tempLatitude;
+    public $tempLongitude;
+
+    protected $listeners = ['mapLocationSelected', 'refreshSensors' => '$refresh'];
+
+    // Validation rules
+    protected $rules = [
+        'name' => 'required|string|max:255',
+        'latitude' => 'required|numeric|between:-90,90',
+        'longitude' => 'required|numeric|between:-180,180',
+        'active' => 'boolean',
+    ];
+
+    public function updated($propertyName)
     {
-        $this->sensors = Sensor::all(); // Load all sensors from the database
+        $this->validateOnly($propertyName);
     }
 
-    // Save a new sensor
-    public function saveSensor()
+    public function toggleMap()
     {
-        $validated = $this->validate([
-            'sensorName' => 'required|string',
-            'sensorLocation' => 'required|string',
-            'sensorId' => 'required|unique:sensors',
-        ]);
+        $this->showMap = !$this->showMap;
+        if ($this->showMap) {
+            // Default map to Colombo coordinates
+            $this->tempLatitude = $this->latitude ?? 6.9271;
+            $this->tempLongitude = $this->longitude ?? 79.8612;
+        }
+    }
 
+    public function mapLocationSelected($lat, $lng)
+    {
+        $this->latitude = $lat;
+        $this->longitude = $lng;
+        $this->showMap = false;
+    }
+
+    public function create()
+    {
+        $this->resetValidation();
+        $this->resetInputFields();
+        $this->editMode = false;
+    }
+
+    public function store()
+    {
+        // Validate form
+        $this->validate();
+
+        // Create new sensor
         Sensor::create([
-            'name' => $this->sensorName,
-            'location' => $this->sensorLocation,
-            'sensor_id' => $this->sensorId,
-            'status' => 'active', // Default sensor status
+            'name' => $this->name,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'active' => $this->active,
         ]);
 
-        // Reset form fields and reload sensor list
+        // Reset form
         $this->resetInputFields();
-        $this->sensors = Sensor::all(); // Reload sensors
+        
+        // Show success message
+        session()->flash('message', 'Sensor created successfully.');
     }
 
-    // Edit an existing sensor
-    public function editSensor($id)
+    public function edit($id)
     {
-        $this->editMode = true; // Enable edit mode
-        $sensor = Sensor::find($id); // Get sensor by ID
-        $this->editSensorId = $id; // Store sensor ID
-        $this->sensorName = $sensor->name;
-        $this->sensorLocation = $sensor->location;
-        $this->sensorId = $sensor->sensor_id;
+        $this->resetValidation();
+        $sensor = Sensor::findOrFail($id);
+        $this->sensorId = $id;
+        $this->name = $sensor->name;
+        $this->latitude = $sensor->latitude;
+        $this->longitude = $sensor->longitude;
+        $this->active = $sensor->active;
+        $this->editMode = true;
     }
 
-    // Update an existing sensor
-    public function updateSensor()
+    public function update()
     {
-        $validated = $this->validate([
-            'sensorName' => 'required|string',
-            'sensorLocation' => 'required|string',
-            'sensorId' => 'required|unique:sensors,sensor_id,' . $this->editSensorId,
+        // Validate form
+        $this->validate();
+
+        // Update sensor
+        $sensor = Sensor::findOrFail($this->sensorId);
+        $sensor->update([
+            'name' => $this->name,
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+            'active' => $this->active,
         ]);
 
-        Sensor::where('id', $this->editSensorId)->update([
-            'name' => $this->sensorName,
-            'location' => $this->sensorLocation,
-            'sensor_id' => $this->sensorId,
-        ]);
-
-        // Reset fields and reload sensor list
+        // Reset form
         $this->resetInputFields();
-        $this->editMode = false; // Disable edit mode
-        $this->sensors = Sensor::all(); // Reload sensors
+        
+        // Show success message
+        session()->flash('message', 'Sensor updated successfully.');
     }
 
-    // Deactivate a sensor
-    public function deactivateSensor($id)
+    public function toggleActive($id)
     {
-        Sensor::where('id', $id)->update(['status' => 'inactive']);
-        $this->sensors = Sensor::all(); // Reload sensors
+        $sensor = Sensor::findOrFail($id);
+        $sensor->active = !$sensor->active;
+        $sensor->save();
+        
+        session()->flash('message', $sensor->active ? 'Sensor activated' : 'Sensor deactivated');
     }
 
-    // Reset input fields after form submission
     public function resetInputFields()
     {
-        $this->sensorName = '';
-        $this->sensorLocation = '';
-        $this->sensorId = '';
+        $this->name = '';
+        $this->latitude = '';
+        $this->longitude = '';
+        $this->active = true;
+        $this->editMode = false;
+        $this->sensorId = null;
     }
 
     public function render()
     {
-        return view('livewire.sensor-management');
+        $query = Sensor::query();
+        
+        if (!empty($this->searchQuery)) {
+            $query->where('name', 'like', '%' . $this->searchQuery . '%');
+        }
+        
+        $sensors = $query->latest()->paginate(10);
+        
+        return view('livewire.sensor-management', [
+            'sensors' => $sensors,
+        ])->layout('layouts.admin', ['header' => 'Sensor Management']);
     }
 }
 
