@@ -203,7 +203,7 @@
                         Save Alert Settings
                     </button>
                 </div>
-            </form>
+    </form>
         </div>
     </div>
     

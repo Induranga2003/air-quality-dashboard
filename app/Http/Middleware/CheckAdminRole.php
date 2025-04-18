@@ -17,7 +17,7 @@ class CheckAdminRole
      * @param  string  $role
      * @return mixed
      */
-    public function handle(Request $request, Closure $next, $role)
+    public function handle(Request $request, Closure $next, $role = 'admin')
     {
         if (! Auth::check()) {
             return redirect('login');
