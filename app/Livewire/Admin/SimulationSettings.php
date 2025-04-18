@@ -1,60 +1,52 @@
 <?php
 
-
-
-namespace App\Http\Livewire\Admin;
+namespace App\Livewire\Admin;
 
 use Livewire\Component;
 use App\Models\SimulationSetting;
 
 class SimulationSettings extends Component
 {
-    public $frequency;
-    public $baseline_aqi;
-    public $variation;
-    public $is_running;
+    public $settings;
+    public $isSimulationActive = false;
+    public $updateInterval = 60;
+    public $dataRange = '24h';
 
     public function mount()
     {
-        $settings = SimulationSetting::first();
-        if ($settings) {
-            $this->frequency = $settings->frequency;
-            $this->baseline_aqi = $settings->baseline_aqi;
-            $this->variation = $settings->variation;
-            $this->is_running = $settings->is_running;
-        } else {
-            // Set default values
-            $this->frequency = 5;
-            $this->baseline_aqi = 50;
-            $this->variation = 10;
-            $this->is_running = false;
+        $this->loadSettings();
+    }
+
+    public function loadSettings()
+    {
+        $this->settings = SimulationSetting::first();
+        if ($this->settings) {
+            $this->isSimulationActive = $this->settings->is_active;
+            $this->updateInterval = $this->settings->update_interval;
+            $this->dataRange = $this->settings->data_range;
         }
     }
 
     public function saveSettings()
     {
-        $this->validate([
-            'frequency' => 'required|integer|min:1',
-            'baseline_aqi' => 'required|integer|min:0',
-            'variation' => 'required|integer|min:0',
+        $validatedData = $this->validate([
+            'updateInterval' => 'required|integer|min:1',
+            'dataRange' => 'required|in:1h,6h,12h,24h,7d,30d',
         ]);
 
-        SimulationSetting::updateOrCreate(
-            ['id' => 1],
-            [
-                'frequency' => $this->frequency,
-                'baseline_aqi' => $this->baseline_aqi,
-                'variation' => $this->variation,
-                'is_running' => $this->is_running,
-            ]
-        );
+        $settings = SimulationSetting::firstOrNew();
+        $settings->update_interval = $validatedData['updateInterval'];
+        $settings->data_range = $validatedData['dataRange'];
+        $settings->is_active = $this->isSimulationActive;
+        $settings->save();
 
-        session()->flash('message', 'Simulation settings updated successfully.');
+        $this->loadSettings();
+        session()->flash('message', 'Settings saved successfully.');
     }
 
     public function toggleSimulation()
     {
-        $this->is_running = !$this->is_running;
+        $this->isSimulationActive = !$this->isSimulationActive;
         $this->saveSettings();
     }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\http\Livewire;
+namespace App\Http\Livewire;
 
 use Livewire\Component;
 use App\Models\User;  // Import the User model
@@ -9,6 +9,7 @@ class UserManagement extends Component
 {
     // Public property to hold users data
     public $users;
+    public $selectedRole = 'user';
 
     // Mount method to load all users initially
     public function mount()
@@ -24,8 +25,7 @@ class UserManagement extends Component
         if ($user) {
             $user->role = $role;  // Assign the new role
             $user->save();  // Save the changes
-
-            session()->flash('message', 'Role assigned successfully.');
+            $this->users = User::all(); // Refresh the users list
         } else {
             session()->flash('error', 'User not found.');
         }

@@ -1,15 +1,16 @@
 <?php
 
 // SensorManager.php
-namespace App\Http\Livewire\Admin;
+namespace App\Livewire\Admin;
 
 use Livewire\Component;
 use App\Models\Sensor;
 
 class SensorManager extends Component
 {
-    public $sensor_id, $location, $latitude, $longitude, $active = true;
-    public $sensors, $editId = null;
+    public $sensors = [];
+    public $name, $location, $status = 'active';
+    public $editingId = null;
 
     public function mount()
     {
@@ -23,17 +24,19 @@ class SensorManager extends Component
 
     public function saveSensor()
     {
-        $data = $this->validate([
-            'sensor_id' => 'required|string',
-            'location' => 'required|string',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
+        $validatedData = $this->validate([
+            'name' => 'required|min:3',
+            'location' => 'required',
+            'status' => 'required|in:active,inactive',
         ]);
 
-        Sensor::updateOrCreate(
-            ['id' => $this->editId],
-            array_merge($data, ['active' => $this->active])
-        );
+        if ($this->editingId) {
+            $sensor = Sensor::find($this->editingId);
+            $sensor->update($validatedData);
+            $this->editingId = null;
+        } else {
+            Sensor::create($validatedData);
+        }
 
         $this->resetInput();
         $this->loadSensors();
@@ -42,12 +45,12 @@ class SensorManager extends Component
     public function editSensor($id)
     {
         $sensor = Sensor::find($id);
-        $this->editId = $sensor->id;
-        $this->sensor_id = $sensor->sensor_id;
-        $this->location = $sensor->location;
-        $this->latitude = $sensor->latitude;
-        $this->longitude = $sensor->longitude;
-        $this->active = $sensor->active;
+        if ($sensor) {
+            $this->editingId = $id;
+            $this->name = $sensor->name;
+            $this->location = $sensor->location;
+            $this->status = $sensor->status;
+        }
     }
 
     public function deleteSensor($id)
@@ -58,12 +61,10 @@ class SensorManager extends Component
 
     public function resetInput()
     {
-        $this->sensor_id = '';
+        $this->name = '';
         $this->location = '';
-        $this->latitude = '';
-        $this->longitude = '';
-        $this->active = true;
-        $this->editId = null;
+        $this->status = 'active';
+        $this->editingId = null;
     }
 
     public function render()

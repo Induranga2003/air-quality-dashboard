@@ -10,17 +10,17 @@
 
         <!-- change logo in using local image -->
         <x-slot name="logo">
-            <img src="{{ asset('images/logo.png') }}" alt="My Logo" class="w-20 h-20">
+            <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-20 h-20">
         </x-slot>
 
 
         <x-validation-errors class="mb-4" />
 
-        @session('status')
+        @if (session('status'))
             <div class="mb-4 font-medium text-sm text-green-600">
-                {{ $value }}
+                {{ session('status') }}
             </div>
-        @endsession
+        @endif
 
         <form method="POST" action="{{ route('login') }}">
             @csrf
