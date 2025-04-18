@@ -11,10 +11,36 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                <div class="hidden space-x-8 sm:-my-px sm:ml-10 sm:flex">
                     <x-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    
+                    <x-nav-link href="{{ route('map') }}" :active="request()->routeIs('map')">
+                        {{ __('Air Quality Map') }}
+                    </x-nav-link>
+
+                    @if(Auth::check() && Auth::user()->isAdmin())
+                        <x-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')">
+                            {{ __('Admin Dashboard') }}
+                        </x-nav-link>
+                        
+                        <x-nav-link href="{{ route('admin.sensors') }}" :active="request()->routeIs('admin.sensors')">
+                            {{ __('Sensor Management') }}
+                        </x-nav-link>
+                        
+                        <x-nav-link href="{{ route('admin.simulation') }}" :active="request()->routeIs('admin.simulation')">
+                            {{ __('Data Simulation') }}
+                        </x-nav-link>
+                        
+                        <x-nav-link href="{{ route('admin.alerts') }}" :active="request()->routeIs('admin.alerts')">
+                            {{ __('Alert Settings') }}
+                        </x-nav-link>
+                        
+                        <x-nav-link href="{{ route('admin.users') }}" :active="request()->routeIs('admin.users')">
+                            {{ __('User Management') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -142,6 +168,32 @@
             <x-responsive-nav-link href="{{ route('dashboard') }}" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            
+            <x-responsive-nav-link href="{{ route('map') }}" :active="request()->routeIs('map')">
+                {{ __('Air Quality Map') }}
+            </x-responsive-nav-link>
+
+            @if(Auth::check() && Auth::user()->isAdmin())
+                <x-responsive-nav-link href="{{ route('admin.dashboard') }}" :active="request()->routeIs('admin.dashboard')">
+                    {{ __('Admin Dashboard') }}
+                </x-responsive-nav-link>
+                
+                <x-responsive-nav-link href="{{ route('admin.sensors') }}" :active="request()->routeIs('admin.sensors')">
+                    {{ __('Sensor Management') }}
+                </x-responsive-nav-link>
+                
+                <x-responsive-nav-link href="{{ route('admin.simulation') }}" :active="request()->routeIs('admin.simulation')">
+                    {{ __('Data Simulation') }}
+                </x-responsive-nav-link>
+                
+                <x-responsive-nav-link href="{{ route('admin.alerts') }}" :active="request()->routeIs('admin.alerts')">
+                    {{ __('Alert Settings') }}
+                </x-responsive-nav-link>
+                
+                <x-responsive-nav-link href="{{ route('admin.users') }}" :active="request()->routeIs('admin.users')">
+                    {{ __('User Management') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->

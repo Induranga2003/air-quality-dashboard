@@ -5,31 +5,41 @@ use App\Http\Controllers\AQIDataController;
 use App\Http\Controllers\AQIController;
 use App\Http\Livewire\SensorManagement;
 use App\Http\Livewire\UserManagement;
+use App\Http\Livewire\DataSimulation;
+use App\Http\Livewire\AlertConfiguration;
+use App\Http\Livewire\AdminDashboard;
 
-
-
-
+// Public Routes
 Route::get('/', function () {
     return view('welcome');
 });
 
+// Map page for public use
+Route::get('/map', function () {
+    return view('map');
+})->name('map');
 
-
+// API Routes for map data
 Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
 Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
 
-
-// Admin routes
-Route::middleware(['auth', 'role:admin'])->group(function () {
-    Route::get('/admin/sensors', SensorManagement::class)->name('admin.sensors');
-    Route::get('/admin/users', UserManagement::class)->name('admin.users');
+// Admin routes (protected by auth and admin role middleware)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    // Admin Dashboard
+    Route::get('/dashboard', AdminDashboard::class)->name('admin.dashboard');
+    
+    // Sensor Management
+    Route::get('/sensors', SensorManagement::class)->name('admin.sensors');
+    
+    // Data Simulation
+    Route::get('/simulation', DataSimulation::class)->name('admin.simulation');
+    
+    // Alert Configuration
+    Route::get('/alerts', AlertConfiguration::class)->name('admin.alerts');
+    
+    // User Management
+    Route::get('/users', UserManagement::class)->name('admin.users');
 });
-
-// Map page
-Route::get('/map', function () {
-    return view('map');
-});
-
 
 // Authenticated routes
 Route::middleware([
@@ -46,7 +56,7 @@ Route::middleware([
 Route::get('/aqi-history/{sensorId}', [AQIController::class, 'getAQIHistory']);
 Route::get('/aqi-data', [AQIDataController::class, 'fetch']);
 
-// Sensor Routes
+// Sensor API Routes
 Route::get('/sensors', [SensorController::class, 'index']);
 Route::post('/sensors', [SensorController::class, 'store']);
 Route::patch('/sensors/{id}/deactivate', [SensorController::class, 'deactivate'])->name('sensors.deactivate');
