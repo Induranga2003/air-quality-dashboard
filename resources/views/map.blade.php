@@ -247,7 +247,7 @@
     position: absolute !important;
     bottom: 660px;
     left: 0px;
-    top: auto !important;
+    top: auto !important;
 }
     
     /* Button Styles */
@@ -267,7 +267,7 @@
     <div class="top-bar">
         <h1>Colombo AirTracker</h1>
         <div id="current-time"></div>
-    </div>
+    </div>
 
     <div id="map"></div>
     
@@ -643,8 +643,7 @@
     }
     
     setInterval(updateTime, 1000);
-    updateTime();
-
+    updateTime();
 
     </script>
 </body>
