@@ -96,4 +96,13 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
 // API Routes for fetching sensor data and historical AQI
 Route::get('/aqi-history/{sensorId}', [AQIController::class, 'getAQIHistory']);
+
 Route::get('/aqi-data', [AQIDataController::class, 'fetch']);
+
+// Sensor API Routes
+Route::get('/sensors', [SensorController::class, 'index']);
+Route::post('/sensors', [SensorController::class, 'store']);
+Route::patch('/sensors/{id}/deactivate', [SensorController::class, 'deactivate'])->name('sensors.deactivate');
+
+Route::get('/aqi-data', [AQIDataController::class, 'fetch']);
+
