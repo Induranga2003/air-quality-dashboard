@@ -18,6 +18,9 @@ Route::get('/', function () {
 // Public routes
 Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
 Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
+Route::get('/map', function () {
+    return view('map');
+})->name('map');
 
 // Debug route to check user role
 Route::get('/check-admin-role', function () {
@@ -42,11 +45,6 @@ Route::get('/create-admin', function () {
 
 // Authenticated routes (for all logged-in users)
 Route::middleware(['auth'])->group(function () {
-    // Map page (main page for regular users)
-    Route::get('/map', function () {
-        return view('map');
-    })->name('map');
-
     // Dashboard redirect
     Route::get('/dashboard', function () {
         // Debug info
