@@ -8,6 +8,7 @@ use App\Http\Livewire\UserManagement;
 use App\Http\Livewire\DataSimulation;
 use App\Http\Livewire\AlertConfiguration;
 use App\Http\Livewire\AdminDashboard;
+use Illuminate\Support\Facades\Auth;
 
 // Public Routes
 Route::get('/', function () {
@@ -47,9 +48,18 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified',
 ])->group(function () {
+    // Direct users to the appropriate dashboard based on their role
     Route::get('/dashboard', function () {
-        return view('dashboard');
+        if (Auth::user()->isAdmin()) {
+            return view('dashboard');
+        }
+        return redirect()->route('user.dashboard');
     })->name('dashboard');
+    
+    // User Dashboard
+    Route::get('/user-dashboard', function () {
+        return view('user-dashboard');
+    })->name('user.dashboard');
 });
 
 // API Routes for fetching sensor data and historical AQI
