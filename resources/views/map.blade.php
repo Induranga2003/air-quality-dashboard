@@ -16,6 +16,7 @@
     #map { 
         height: 100vh; 
         width: 100%; 
+        margin-top: 60px; /* Add margin to account for header */
     }
     
     /* Top Bar Styling */
@@ -32,6 +33,7 @@
         justify-content: space-between;
         align-items: center;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        height: 60px;
     }
     
     .top-bar h1 {
@@ -166,30 +168,41 @@
     /* Time Controls */
     .time-controls {
         position: absolute;
-        top: 80px;
-        left: 15px;
+        top: 80px; /* Increased from 100px to prevent overlap */
+        left: 50%;
+        transform: translateX(-50%);
         z-index: 1000;
-        background: white;
-        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 20px;
         box-shadow: 0 2px 10px rgba(0,0,0,0.15);
-        padding: 5px;
+        padding: 6px;
         display: flex;
-        gap: 5px;
+        gap: 6px;
     }
     
     .time-btn {
         border: none;
         background: #f0f0f0;
-        padding: 5px 12px;
-        font-size: 13px;
-        border-radius: 5px;
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 15px;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.3s ease;
+        color: #666;
+        min-width: 55px;
+        text-align: center;
+    }
+    
+    .time-btn:hover {
+        background: #e0e0e0;
+        transform: translateY(-1px);
     }
     
     .time-btn.active {
         background: #4b6cb7;
         color: white;
+        box-shadow: 0 2px 5px rgba(75, 108, 183, 0.3);
     }
     
     /* Pollutant Tabs */
@@ -235,20 +248,34 @@
     .leaflet-popup-content-wrapper {
         border-radius: 8px !important;
         padding: 0 !important;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15) !important;
     }
     
     .leaflet-popup-content {
         margin: 0 !important;
         width: auto !important;
-        
+        min-width: 320px;
+        max-width: 350px;
+    }
+
+    .leaflet-popup-tip-container {
+        display: none !important;
+    }
+
+    .leaflet-popup {
+        margin-bottom: 30px !important;
+    }
+
+    .leaflet-popup-close-button {
+        display: none !important;
     }
 
     .leaflet-control-zoom {
-    position: absolute !important;
-    bottom: 660px;
-    left: 0px;
-    top: auto !important;
-}
+        position: absolute !important;
+        bottom: 30px;
+        left: 10px;
+        top: auto !important;
+    }
     
     /* Button Styles */
     .btn-outline-primary {
@@ -267,7 +294,7 @@
     <div class="top-bar">
         <h1>Colombo AirTracker</h1>
         <div id="current-time"></div>
-    </div>
+    </div>
 
     <div id="map"></div>
     
@@ -300,12 +327,7 @@
         </div>
     </div>
     
-    <!-- Time Range Controls -->
-    <div class="time-controls btn-group">
-        <button class="time-btn active" onclick="loadData('24h', this)">24H</button>
-        <button class="time-btn" onclick="loadData('7d', this)">7D</button>
-        <button class="time-btn" onclick="loadData('1m', this)">1M</button>
-    </div>
+    
 
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
     <script>
@@ -443,7 +465,22 @@
                             </div>
                         `;
                         
-                        marker.bindPopup(popupContent);
+                        // Bind popup with click event
+                        marker.bindPopup(popupContent, {
+                            maxWidth: 350,
+                            minWidth: 320,
+                            className: 'aqi-popup-wrapper',
+                            closeButton: false,
+                            autoPan: true,
+                            autoPanPadding: [50, 50],
+                            offset: [0, -10]
+                        });
+
+                        // Add click event to show popup
+                        marker.on('click', function() {
+                            this.openPopup();
+                        });
+                        
                         markers.push(marker);
                     });
                 })
@@ -549,6 +586,16 @@
             });
         }
 
+        // Change time range for historical data
+        function changeTimeRange(sensorId, newTimeRange, button) {
+            const popup = button.closest('.aqi-popup');
+            const timeButtons = popup.querySelectorAll('.time-controls .btn');
+            timeButtons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            viewHistory(sensorId, newTimeRange, button);
+        }
+        
         // View historical data
         function viewHistory(sensorId, timeRange, button) {
             const popup = button.closest('.leaflet-popup-content');
@@ -572,6 +619,23 @@
                             <div class="d-flex justify-content-center mb-2">
                                 <div class="aqi-indicator" style="background:${getAqiColor(history[history.length-1].aqi_level)}">
                                     ${history[history.length-1].aqi_level} AQI • ${getAqiDescription(history[history.length-1].aqi_level)}
+                                </div>
+                            </div>
+                            
+                            <div class="time-controls mb-3" style="position: static; transform: none; box-shadow: none;">
+                                <div class="btn-group w-100" role="group">
+                                    <button type="button" class="time-btn ${timeRange === '24h' ? 'active' : ''}" 
+                                        onclick="changeTimeRange('${sensorId}', '24h', this)">
+                                        24h
+                                    </button>
+                                    <button type="button" class="time-btn ${timeRange === '7d' ? 'active' : ''}" 
+                                        onclick="changeTimeRange('${sensorId}', '7d', this)">
+                                        7d
+                                    </button>
+                                    <button type="button" class="time-btn ${timeRange === '30d' ? 'active' : ''}" 
+                                        onclick="changeTimeRange('${sensorId}', '30d', this)">
+                                        30d
+                                    </button>
                                 </div>
                             </div>
                             
@@ -643,8 +707,7 @@
     }
     
     setInterval(updateTime, 1000);
-    updateTime();
-
+    updateTime();
 
     </script>
 </body>
