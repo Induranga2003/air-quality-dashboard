@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Admin;
 
 use Livewire\Component;
 
@@ -11,6 +11,6 @@ class SystemDashboard extends Component
 
     public function render()
     {
-        return view('livewire.system-dashboard');
+        return view('livewire.admin.system-dashboard');
     }
 }
