@@ -16,7 +16,10 @@ return new class extends Migration
             $table->string('name');
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 10, 8);
+            $table->string('location_type', 20);
+            $table->text('description');
             $table->boolean('active')->default(true);
+            $table->date('installation_date');
             $table->timestamps();
         });
     }
