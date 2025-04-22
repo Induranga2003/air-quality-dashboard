@@ -157,6 +157,98 @@
             transform: translateY(0);
         }
     }
+    
+    /* Chart styles */
+    .chart-container {
+        width: 100%;
+        height: 300px;
+        margin-bottom: 20px;
+    }
+    
+    .time-period-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+    
+    .time-period-btn {
+        padding: 6px 14px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #d1d5db;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    
+    .time-period-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .time-period-btn.active {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+    }
+    
+    .sensor-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .sensor-button {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+    }
+    
+    .sensor-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    
+    .sensor-button.active {
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+    }
+    
+    .sensor-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .sensor-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+    
+    .chart-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 10px;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        font-size: 0.875rem;
+    }
+    
+    .legend-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
+        margin-right: 6px;
+    }
 </style>
 
 <!-- Map Background Container -->
@@ -353,7 +445,7 @@
                                         <h4 class="ml-3 text-lg font-semibold text-white">Historical Data</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Access and visualize historical air quality data.</p>
-                                    <a href="#" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="viewHistoryBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
                                         View History
                                     </a>
                                 </div>
@@ -549,6 +641,54 @@
     </div>
 </div>
 
+<!-- Historical Data Modal -->
+<div id="historyModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal close-history">&times;</span>
+        <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Historical Air Quality Data</h2>
+        
+        <div class="sensor-selector" id="sensorSelector">
+            <div class="text-gray-300 mb-2 w-full">Select a sensor location:</div>
+            <!-- Sensor buttons will be dynamically generated -->
+        </div>
+        
+        <div class="time-period-selector">
+            <div class="time-period-btn active" data-period="day">Last 24 Hours</div>
+            <div class="time-period-btn" data-period="week">Last Week</div>
+            <div class="time-period-btn" data-period="month">Last Month</div>
+        </div>
+        
+        <div class="chart-container">
+            <canvas id="aqiChart"></canvas>
+        </div>
+        
+        <div class="chart-legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: rgba(16, 185, 129, 0.7)"></div>
+                <span>Air Quality Index (AQI)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: rgba(6, 182, 212, 0.7)"></div>
+                <span>PM2.5 (μg/m³)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: rgba(124, 58, 237, 0.7)"></div>
+                <span>PM10 (μg/m³)</span>
+            </div>
+        </div>
+        
+        <div class="mt-5">
+            <h3 class="text-white text-lg font-semibold mb-3">Current Sensor Information</h3>
+            <div class="glass-card p-4">
+                <div id="sensorInfo">
+                    <p class="text-gray-300 text-center">Please select a sensor to view its details</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     // Initialize the map
     var map = L.map('map', {
@@ -664,6 +804,317 @@
                 "</div>"
             );
         });
+    }
+
+    // Historical Data Modal Functionality
+    var historyModal = document.getElementById("historyModal");
+    var historyBtn = document.getElementById("viewHistoryBtn");
+    var closeHistoryBtn = document.getElementsByClassName("close-history")[0];
+    var sensorSelector = document.getElementById("sensorSelector");
+    var chart = null;
+    var selectedSensor = null;
+    var selectedPeriod = 'day';
+    
+    // Sample sensor locations (same as in the map preview)
+    var sensors = [
+        { id: 1, lat: 6.9271, lng: 79.8612, name: "Colombo Central", aqi: 42, status: "good" },
+        { id: 2, lat: 6.9400, lng: 79.8500, name: "Colombo Port", aqi: 68, status: "moderate" },
+        { id: 3, lat: 6.9350, lng: 79.8580, name: "Pettah", aqi: 72, status: "moderate" },
+        { id: 4, lat: 6.9100, lng: 79.8630, name: "Cinnamon Gardens", aqi: 38, status: "good" },
+        { id: 5, lat: 6.9150, lng: 79.8750, name: "Bambalapitiya", aqi: 55, status: "moderate" }
+    ];
+    
+    // Generate sensor buttons
+    sensors.forEach(function(sensor) {
+        var dotColor = sensor.status === "good" ? "#10b981" : 
+                      (sensor.status === "moderate" ? "#f59e0b" : "#ef4444");
+                      
+        var sensorButton = document.createElement('div');
+        sensorButton.className = 'sensor-button';
+        sensorButton.dataset.sensorId = sensor.id;
+        sensorButton.innerHTML = `
+            <div class="sensor-dot" style="background-color: ${dotColor}"></div>
+            <div class="sensor-info">
+                <span class="text-white">${sensor.name}</span>
+                <span class="text-xs text-gray-400">AQI: ${sensor.aqi}</span>
+            </div>
+        `;
+        
+        sensorButton.addEventListener('click', function() {
+            // Remove active class from all buttons
+            document.querySelectorAll('.sensor-button').forEach(btn => btn.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Update selected sensor
+            selectedSensor = sensor;
+            
+            // Update chart and sensor info
+            updateChartData();
+            updateSensorInfo();
+        });
+        
+        sensorSelector.appendChild(sensorButton);
+    });
+    
+    // Open modal when clicking view history button
+    historyBtn.onclick = function() {
+        historyModal.style.display = "block";
+        
+        // Set default selected sensor if none is selected
+        if (!selectedSensor) {
+            selectedSensor = sensors[0];
+            document.querySelector(`.sensor-button[data-sensor-id="${selectedSensor.id}"]`).classList.add('active');
+            updateSensorInfo();
+        }
+        
+        // Initialize chart if not already done
+        if (!chart) {
+            initChart();
+        } else {
+            updateChartData();
+        }
+    }
+    
+    // Close modal
+    closeHistoryBtn.onclick = function() {
+        historyModal.style.display = "none";
+    }
+    
+    // Close when clicking outside the modal
+    window.onclick = function(event) {
+        if (event.target == historyModal) {
+            historyModal.style.display = "none";
+        } else if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+    
+    // Time period selection
+    document.querySelectorAll('.time-period-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // Remove active class from all period buttons
+            document.querySelectorAll('.time-period-btn').forEach(b => b.classList.remove('active'));
+            
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            // Update selected period
+            selectedPeriod = this.dataset.period;
+            
+            // Update chart data
+            updateChartData();
+        });
+    });
+    
+    // Initialize Chart
+    function initChart() {
+        var ctx = document.getElementById('aqiChart').getContext('2d');
+        
+        chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'AQI',
+                        data: [],
+                        borderColor: 'rgba(16, 185, 129, 0.7)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'PM2.5',
+                        data: [],
+                        borderColor: 'rgba(6, 182, 212, 0.7)',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'PM10',
+                        data: [],
+                        borderColor: 'rgba(124, 58, 237, 0.7)',
+                        backgroundColor: 'rgba(124, 58, 237, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                        titleColor: '#fff',
+                        bodyColor: '#d1d5db',
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1,
+                        padding: 10,
+                        bodyFont: {
+                            size: 12
+                        },
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: '#9ca3af'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: '#9ca3af'
+                        },
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        
+        updateChartData();
+    }
+    
+    // Update Chart Data based on selected sensor and time period
+    function updateChartData() {
+        if (!chart || !selectedSensor) return;
+        
+        // Generate labels and data based on selected time period
+        var labels = [];
+        var aqiData = [];
+        var pm25Data = [];
+        var pm10Data = [];
+        
+        var now = new Date();
+        var dataPoints = 0;
+        var labelFormat = '';
+        
+        switch(selectedPeriod) {
+            case 'day':
+                dataPoints = 24;
+                labelFormat = 'hour';
+                break;
+            case 'week':
+                dataPoints = 7;
+                labelFormat = 'day';
+                break;
+            case 'month':
+                dataPoints = 30;
+                labelFormat = 'day';
+                break;
+        }
+        
+        // Generate sample data for demonstration
+        for (var i = 0; i < dataPoints; i++) {
+            var date = new Date();
+            var value;
+            
+            if (labelFormat === 'hour') {
+                date.setHours(now.getHours() - (dataPoints - i - 1));
+                value = date.getHours() + ':00';
+            } else {
+                date.setDate(now.getDate() - (dataPoints - i - 1));
+                value = date.getDate() + '/' + (date.getMonth() + 1);
+            }
+            
+            labels.push(value);
+            
+            // Generate random but realistic looking data
+            // Base the values on the sensor's current AQI but add some variation
+            var baseAqi = selectedSensor.aqi;
+            
+            // Time of day pattern - higher AQI during rush hours (morning and evening)
+            var timePattern = 0;
+            if (labelFormat === 'hour') {
+                var hour = date.getHours();
+                if ((hour >= 7 && hour <= 9) || (hour >= 16 && hour <= 19)) {
+                    timePattern = 15;  // Rush hour
+                } else if (hour >= 22 || hour <= 5) {
+                    timePattern = -10;  // Night time, cleaner air
+                }
+            }
+            
+            // Add some random variation
+            var aqiVariation = Math.floor(Math.random() * 20) - 10 + timePattern;
+            var pm25Variation = Math.floor(Math.random() * 10) - 5 + timePattern/2;
+            var pm10Variation = Math.floor(Math.random() * 15) - 7 + timePattern;
+            
+            aqiData.push(Math.max(10, baseAqi + aqiVariation));
+            pm25Data.push(Math.max(5, Math.floor(baseAqi/3) + pm25Variation));
+            pm10Data.push(Math.max(10, Math.floor(baseAqi/1.5) + pm10Variation));
+        }
+        
+        // Update chart data
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = aqiData;
+        chart.data.datasets[1].data = pm25Data;
+        chart.data.datasets[2].data = pm10Data;
+        
+        chart.update();
+    }
+    
+    // Update sensor information display
+    function updateSensorInfo() {
+        if (!selectedSensor) return;
+        
+        var sensorInfo = document.getElementById("sensorInfo");
+        var statusClass = selectedSensor.status === "good" ? "air-quality-good" : 
+                         (selectedSensor.status === "moderate" ? "air-quality-moderate" : "air-quality-poor");
+        
+        sensorInfo.innerHTML = `
+            <div class="flex justify-between mb-3">
+                <div>
+                    <h4 class="text-white font-semibold text-lg">${selectedSensor.name}</h4>
+                    <p class="text-gray-400 text-sm">Location ID: SENS-${selectedSensor.id.toString().padStart(3, '0')}</p>
+                </div>
+                <span class="air-quality-badge ${statusClass} self-start">
+                    ${selectedSensor.status.charAt(0).toUpperCase() + selectedSensor.status.slice(1)}
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-3">
+                <div>
+                    <p class="text-gray-400 text-sm">Current AQI</p>
+                    <p class="text-white text-xl font-semibold">${selectedSensor.aqi}</p>
+                </div>
+                <div>
+                    <p class="text-gray-400 text-sm">PM2.5</p>
+                    <p class="text-white text-lg">${Math.floor(selectedSensor.aqi/3)} μg/m³</p>
+                </div>
+                <div>
+                    <p class="text-gray-400 text-sm">PM10</p>
+                    <p class="text-white text-lg">${Math.floor(selectedSensor.aqi/1.5)} μg/m³</p>
+                </div>
+            </div>
+            
+            <div>
+                <p class="text-gray-400 text-sm">Last Updated</p>
+                <p class="text-white">${new Date().toLocaleString()}</p>
+            </div>
+        `;
     }
 </script>
 </x-app-layout> 
