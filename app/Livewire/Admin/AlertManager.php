@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Livewire;
+namespace App\Livewire\Admin;
 
 use Livewire\Component;
 
-class AlertConfiguration extends Component
+class AlertManager extends Component
 {
-
     public $moderateThreshold, $unhealthyThreshold;
 
     public function saveAlertSettings()
@@ -16,6 +15,6 @@ class AlertConfiguration extends Component
     
     public function render()
     {
-        return view('livewire.alert-configuration');
+        return view('livewire.admin.alert-manager');
     }
 }

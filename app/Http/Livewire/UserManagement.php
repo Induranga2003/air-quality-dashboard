@@ -3,157 +3,37 @@
 namespace App\Http\Livewire;
 
 use Livewire\Component;
-use App\Models\User;
-use Livewire\WithPagination;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
+use App\Models\User;  // Import the User model
 
 class UserManagement extends Component
 {
-    use WithPagination;
+    // Public property to hold users data
+    public $users;
+    public $selectedRole = 'user';
 
-    public $name;
-    public $email;
-    public $password;
-    public $password_confirmation;
-    public $role = 'admin';
-    public $userId;
-    public $editMode = false;
-    public $searchQuery = '';
-    public $confirmingUserDeletion = false;
-    public $userToDelete;
-
-    protected $rules = [
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|max:255',
-        'role' => 'required|in:admin',
-    ];
-
-    public function updated($propertyName)
+    // Mount method to load all users initially
+    public function mount()
     {
-        $this->validateOnly($propertyName);
+        $this->users = User::all();  // Fetch all users
     }
 
-    public function create()
+    // Method to assign a role to a user
+    public function assignRole($userId, $role)
     {
-        $this->resetValidation();
-        $this->resetInputFields();
-        $this->editMode = false;
-    }
+        $user = User::find($userId);  // Find the user by ID
 
-    public function store()
-    {
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => 'required|in:admin',
-        ]);
-
-        $user = User::create([
-            'name' => $this->name,
-            'email' => $this->email,
-            'password' => Hash::make($this->password),
-            'role' => $this->role,
-        ]);
-
-        $this->resetInputFields();
-        session()->flash('message', 'User created successfully.');
-    }
-
-    public function edit($id)
-    {
-        $this->resetValidation();
-        $user = User::findOrFail($id);
-        $this->userId = $id;
-        $this->name = $user->name;
-        $this->email = $user->email;
-        $this->role = $user->role;
-        $this->editMode = true;
-    }
-
-    public function update()
-    {
-        $this->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $this->userId,
-            'role' => 'required|in:admin',
-        ]);
-
-        if ($this->password) {
-            $this->validate([
-                'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            ]);
+        if ($user) {
+            $user->role = $role;  // Assign the new role
+            $user->save();  // Save the changes
+            $this->users = User::all(); // Refresh the users list
+        } else {
+            session()->flash('error', 'User not found.');
         }
-
-        $user = User::findOrFail($this->userId);
-        
-        $userData = [
-            'name' => $this->name,
-            'email' => $this->email,
-            'role' => $this->role,
-        ];
-
-        if ($this->password) {
-            $userData['password'] = Hash::make($this->password);
-        }
-
-        $user->update($userData);
-
-        $this->resetInputFields();
-        session()->flash('message', 'User updated successfully.');
     }
 
-    public function confirmUserDeletion($id)
-    {
-        $this->confirmingUserDeletion = true;
-        $this->userToDelete = $id;
-    }
-
-    public function deleteUser()
-    {
-        $user = User::findOrFail($this->userToDelete);
-        
-        // Don't allow deleting yourself
-        if ($user->id === auth()->id()) {
-            session()->flash('error', "You cannot delete your own account.");
-            $this->confirmingUserDeletion = false;
-            $this->userToDelete = null;
-            return;
-        }
-        
-        $user->delete();
-        $this->confirmingUserDeletion = false;
-        $this->userToDelete = null;
-        session()->flash('message', 'User deleted successfully.');
-    }
-
-    public function resetInputFields()
-    {
-        $this->name = '';
-        $this->email = '';
-        $this->password = '';
-        $this->password_confirmation = '';
-        $this->role = 'admin';
-        $this->userId = null;
-        $this->editMode = false;
-    }
-
+    // Render method to display the component's view
     public function render()
     {
-        $query = User::query();
-        
-        if (!empty($this->searchQuery)) {
-            $query->where(function($q) {
-                $q->where('name', 'like', '%' . $this->searchQuery . '%')
-                  ->orWhere('email', 'like', '%' . $this->searchQuery . '%');
-            });
-        }
-        
-        $users = $query->orderBy('name')->paginate(10);
-        
-        return view('livewire.user-management', [
-            'users' => $users,
-        ])->layout('layouts.admin', ['header' => 'User Management']);
+        return view('livewire.user-management');
     }
 }

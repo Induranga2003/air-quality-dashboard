@@ -64,12 +64,35 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if the user has the 'admin' role.
-     *
-     * @return bool
+     * Role constants
      */
-    public function isAdmin()
+    const ROLE_ADMIN = 'admin';
+    const ROLE_USER = 'user';
+
+    /**
+     * Get available roles
+     */
+    public static function getAvailableRoles(): array
     {
-        return $this->role === 'admin';
+        return [
+            self::ROLE_ADMIN => 'Administrator',
+            self::ROLE_USER => 'Regular User',
+        ];
+    }
+
+    /**
+     * Check if the user has the 'admin' role.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    /**
+     * Check if the user has the 'user' role.
+     */
+    public function isUser(): bool
+    {
+        return $this->role === self::ROLE_USER;
     }
 }

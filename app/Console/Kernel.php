@@ -4,6 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Models\SimulationSetting;
 
 class Kernel extends ConsoleKernel
 {
@@ -14,6 +15,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         \App\Console\Commands\GenerateAqiData::class,
+        \App\Console\Commands\SimulateAqiData::class, // Ensure to include this one!
     ];
 
     /**
@@ -28,6 +30,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('aqi:generate')
                  ->everyFifteenMinutes()
                  ->appendOutputTo(storage_path('logs/aqi-generation.log'));
+
+        // ✅ Schedule simulate:aqi-data every minute
+        $schedule->command('simulate:aqi-data')
+                 ->everyMinute()
+                 ->appendOutputTo(storage_path('logs/aqi-simulation.log'));
         
         // Other scheduled commands...
     }

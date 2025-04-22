@@ -1,46 +1,80 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\SensorController;
 use App\Http\Controllers\AQIDataController;
 use App\Http\Controllers\AQIController;
+use App\Http\Controllers\AdminController;
 use App\Http\Livewire\SensorManagement;
 use App\Http\Livewire\UserManagement;
+
 use App\Http\Livewire\DataSimulation;
 use App\Http\Livewire\AlertConfiguration;
 use App\Http\Livewire\AdminDashboard;
 use Illuminate\Support\Facades\Auth;
 
-// Public Routes
+use App\Models\User;
+
+
+// Welcome page
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Map page for public use
+// Public routes
+Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
+Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
 Route::get('/map', function () {
     return view('map');
 })->name('map');
 
-// API Routes for map data
-Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
-Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
-
-// Admin routes (protected by auth and admin role middleware)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
-    // Admin Dashboard
-    Route::get('/dashboard', AdminDashboard::class)->name('admin.dashboard');
+// Debug route to check user role
+Route::get('/check-admin-role', function () {
+    if (!Auth::check()) {
+        return "Not logged in";
+    }
     
-    // Sensor Management
-    Route::get('/sensors', SensorManagement::class)->name('admin.sensors');
-    
-    // Data Simulation
-    Route::get('/simulation', DataSimulation::class)->name('admin.simulation');
-    
-    // Alert Configuration
-    Route::get('/alerts', AlertConfiguration::class)->name('admin.alerts');
-    
-    // User Management
-    Route::get('/users', UserManagement::class)->name('admin.users');
+    return "User role: " . Auth::user()->role;
 });
+
+// Route to create an admin user
+Route::get('/create-admin', function () {
+    $admin = new \App\Models\User();
+    $admin->name = "Admin User";
+    $admin->email = "admin@example.com";
+    $admin->password = bcrypt("admin123");
+    $admin->role = "admin";
+    $admin->save();
+    
+    return "Admin user created with email: admin@example.com and password: admin123";
+});
+
+// Authenticated routes (for all logged-in users)
+Route::middleware(['auth'])->group(function () {
+    // Dashboard redirect
+    Route::get('/dashboard', function () {
+        // Debug info
+        if (!Auth::check()) {
+            return "Not logged in at dashboard";
+        }
+        
+        $userRole = Auth::user()->role;
+        
+        // Regular users always go to map
+        if ($userRole !== 'admin') {
+            return redirect()->route('map')->with('debug', "User role: {$userRole} - Not admin");
+        }
+        // Admins go to admin dashboard
+        return redirect()->route('admin.dashboard')->with('debug', "User role: {$userRole} - Is admin");
+    })->name('dashboard');
+
+    // User profile and settings (if you have these)
+    Route::get('/profile', function () {
+        return view('profile.show');
+    })->name('profile');
+});
+
 
 // Authenticated routes
 Route::middleware([
@@ -60,13 +94,43 @@ Route::middleware([
     Route::get('/user-dashboard', function () {
         return view('user-dashboard');
     })->name('user.dashboard');
+
+// Admin routes (protected, only accessible by admins)
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', function () {
+        return view('admin.dashboard')->with('debug', 'Made it to admin dashboard'); 
+    })->name('dashboard');
+
+    Route::get('/sensors', function () {
+        return view('admin.sensors');
+    })->name('sensors');
+
+    Route::get('/users', function () {
+        return view('admin.users');
+    })->name('users');
+
+    Route::get('/alerts', function () {
+        return view('admin.alerts');
+    })->name('alerts');
+});
+
+// Sensor Routes (admin only)
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/sensors', [SensorController::class, 'index']);
+    Route::post('/sensors', [SensorController::class, 'store']);
+    Route::patch('/sensors/{id}/deactivate', [SensorController::class, 'deactivate'])->name('sensors.deactivate');
+
 });
 
 // API Routes for fetching sensor data and historical AQI
 Route::get('/aqi-history/{sensorId}', [AQIController::class, 'getAQIHistory']);
+
 Route::get('/aqi-data', [AQIDataController::class, 'fetch']);
 
 // Sensor API Routes
 Route::get('/sensors', [SensorController::class, 'index']);
 Route::post('/sensors', [SensorController::class, 'store']);
 Route::patch('/sensors/{id}/deactivate', [SensorController::class, 'deactivate'])->name('sensors.deactivate');
+
+Route::get('/aqi-data', [AQIDataController::class, 'fetch']);
+
