@@ -8,7 +8,14 @@ use App\Http\Controllers\AQIController;
 use App\Http\Controllers\AdminController;
 use App\Http\Livewire\SensorManagement;
 use App\Http\Livewire\UserManagement;
+
+use App\Http\Livewire\DataSimulation;
+use App\Http\Livewire\AlertConfiguration;
+use App\Http\Livewire\AdminDashboard;
+use Illuminate\Support\Facades\Auth;
+
 use App\Models\User;
+
 
 // Welcome page
 Route::get('/', function () {
@@ -68,6 +75,26 @@ Route::middleware(['auth'])->group(function () {
     })->name('profile');
 });
 
+
+// Authenticated routes
+Route::middleware([
+    'auth:sanctum',
+    config('jetstream.auth_session'),
+    'verified',
+])->group(function () {
+    // Direct users to the appropriate dashboard based on their role
+    Route::get('/dashboard', function () {
+        if (Auth::user()->isAdmin()) {
+            return view('dashboard');
+        }
+        return redirect()->route('user.dashboard');
+    })->name('dashboard');
+    
+    // User Dashboard
+    Route::get('/user-dashboard', function () {
+        return view('user-dashboard');
+    })->name('user.dashboard');
+
 // Admin routes (protected, only accessible by admins)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', function () {
@@ -92,6 +119,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/sensors', [SensorController::class, 'index']);
     Route::post('/sensors', [SensorController::class, 'store']);
     Route::patch('/sensors/{id}/deactivate', [SensorController::class, 'deactivate'])->name('sensors.deactivate');
+
 });
 
 // API Routes for fetching sensor data and historical AQI
