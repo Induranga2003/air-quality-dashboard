@@ -249,6 +249,351 @@
         border-radius: 2px;
         margin-right: 6px;
     }
+    
+    /* Alert Configuration Styles */
+    .alerts-container {
+        margin-bottom: 20px;
+    }
+    
+    .alert-threshold-slider {
+        width: 100%;
+        -webkit-appearance: none;
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        outline: none;
+        margin: 10px 0;
+    }
+    
+    .alert-threshold-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #10b981;
+        cursor: pointer;
+        border: 2px solid white;
+    }
+    
+    .alert-threshold-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #10b981;
+        cursor: pointer;
+        border: 2px solid white;
+    }
+    
+    .slider-green::-webkit-slider-thumb {
+        background: #10b981;
+    }
+    
+    .slider-yellow::-webkit-slider-thumb {
+        background: #f59e0b;
+    }
+    
+    .slider-orange::-webkit-slider-thumb {
+        background: #f97316;
+    }
+    
+    .slider-red::-webkit-slider-thumb {
+        background: #ef4444;
+    }
+    
+    .slider-purple::-webkit-slider-thumb {
+        background: #8b5cf6;
+    }
+    
+    .slider-purple::-moz-range-thumb {
+        background: #8b5cf6;
+    }
+    
+    .slider-red::-moz-range-thumb {
+        background: #ef4444;
+    }
+    
+    .slider-orange::-moz-range-thumb {
+        background: #f97316;
+    }
+    
+    .slider-yellow::-moz-range-thumb {
+        background: #f59e0b;
+    }
+    
+    .slider-green::-moz-range-thumb {
+        background: #10b981;
+    }
+    
+    .aqi-gradient {
+        height: 8px;
+        border-radius: 4px;
+        margin: 5px 0 20px;
+        background: linear-gradient(to right, 
+            #10b981 0%, 
+            #f59e0b 25%, 
+            #f97316 50%, 
+            #ef4444 75%, 
+            #8b5cf6 100%
+        );
+    }
+    
+    .aqi-level-marker {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .aqi-marker {
+        position: relative;
+        width: 2px;
+        height: 8px;
+        background-color: rgba(255, 255, 255, 0.5);
+    }
+    
+    .aqi-marker::after {
+        content: attr(data-value);
+        position: absolute;
+        bottom: -18px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 48px;
+        height: 24px;
+    }
+    
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.2);
+        transition: .4s;
+        border-radius: 24px;
+    }
+    
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+    }
+    
+    input:checked + .toggle-slider {
+        background-color: #10b981;
+    }
+    
+    input:checked + .toggle-slider:before {
+        transform: translateX(24px);
+    }
+    
+    .location-list {
+        max-height: 250px;
+        overflow-y: auto;
+        margin-top: 15px;
+    }
+    
+    .location-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 6px 12px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        font-size: 0.875rem;
+    }
+    
+    .location-badge .remove-btn {
+        margin-left: 8px;
+        opacity: 0.6;
+        transition: opacity 0.2s;
+        cursor: pointer;
+    }
+    
+    .location-badge .remove-btn:hover {
+        opacity: 1;
+    }
+    
+    .notification-item {
+        opacity: 0;
+        transform: translateX(20px);
+        animation: slideIn 0.3s forwards;
+        position: relative;
+    }
+    
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .notification-dismiss {
+        cursor: pointer;
+        opacity: 0.7;
+        transition: opacity 0.2s;
+    }
+    
+    .notification-dismiss:hover {
+        opacity: 1;
+    }
+    
+    @keyframes slideIn {
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .notification-dot {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: #ef4444;
+    }
+    
+    /* Health Insights Styles */
+    .health-card {
+        margin-bottom: 15px;
+        border-left: 4px solid;
+        transition: all 0.3s ease;
+    }
+    
+    .health-card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .health-card-good {
+        border-color: #10b981;
+    }
+    
+    .health-card-moderate {
+        border-color: #f59e0b;
+    }
+    
+    .health-card-unhealthy {
+        border-color: #ef4444;
+    }
+    
+    .health-icon {
+        width: 24px;
+        height: 24px;
+    }
+    
+    .health-tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .health-tab {
+        padding: 10px 16px;
+        cursor: pointer;
+        position: relative;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.6);
+        transition: all 0.2s;
+    }
+    
+    .health-tab:hover {
+        color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .health-tab.active {
+        color: #10b981;
+    }
+    
+    .health-tab.active:after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: #10b981;
+    }
+    
+    .health-content {
+        display: none;
+    }
+    
+    .health-content.active {
+        display: block;
+    }
+    
+    .activity-indicator {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        margin-left: 8px;
+    }
+    
+    .activity-safe {
+        background-color: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+    }
+    
+    .activity-caution {
+        background-color: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+    }
+    
+    .activity-avoid {
+        background-color: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+    }
+    
+    .health-profile-form {
+        margin-top: 20px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .profile-checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .profile-checkbox-item {
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    .profile-checkbox-item input {
+        margin-right: 8px;
+    }
 </style>
 
 <!-- Map Background Container -->
@@ -463,7 +808,7 @@
                                         <h4 class="ml-3 text-lg font-semibold text-white">Custom Alerts</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Set up personal alerts for your locations of interest.</p>
-                                    <a href="#" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="manageAlertsBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
                                         Manage Alerts
                                     </a>
                                 </div>
@@ -481,7 +826,7 @@
                                         <h4 class="ml-3 text-lg font-semibold text-white">Health Insights</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Get personalized health recommendations based on air quality.</p>
-                                    <a href="#" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="viewInsightsBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
                                         View Insights
                                     </a>
                                 </div>
@@ -683,6 +1028,405 @@
                 <div id="sensorInfo">
                     <p class="text-gray-300 text-center">Please select a sensor to view its details</p>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Alerts Modal -->
+<div id="alertsModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal close-alerts">&times;</span>
+        <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Custom Alerts Configuration</h2>
+        
+        <div class="glass-card p-5 mb-6">
+            <div class="notification-header mb-4">
+                <h3 class="text-white text-lg font-semibold">Alert Notifications</h3>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="alertsToggle" checked>
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            
+            <p class="text-gray-300 mb-4">Choose how and when you receive air quality alerts for your selected locations.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="glass-card p-3">
+                    <label class="flex items-center justify-between mb-2">
+                        <span class="text-white">Dashboard Notifications</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="dashboardToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                    <p class="text-sm text-gray-400">Show alerts on your dashboard</p>
+                </div>
+                <div class="glass-card p-3">
+                    <label class="flex items-center justify-between mb-2">
+                        <span class="text-white">Email Notifications</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="emailToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </label>
+                    <p class="text-sm text-gray-400">Receive alerts via email</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="glass-card p-5 mb-6">
+            <h3 class="text-white text-lg font-semibold mb-4">AQI Alert Thresholds</h3>
+            <p class="text-gray-300 mb-5">Adjust the sliders to set when you'll receive alerts for different air quality levels.</p>
+            
+            <div class="aqi-level-marker">
+                <div class="aqi-marker" data-value="0"></div>
+                <div class="aqi-marker" data-value="50"></div>
+                <div class="aqi-marker" data-value="100"></div>
+                <div class="aqi-marker" data-value="150"></div>
+                <div class="aqi-marker" data-value="200"></div>
+                <div class="aqi-marker" data-value="300"></div>
+                <div class="aqi-marker" data-value="500"></div>
+            </div>
+            <div class="aqi-gradient"></div>
+            
+            <div class="alerts-container">
+                <div class="flex justify-between items-center mb-1">
+                    <label class="text-white">Good (0-50)</label>
+                    <span class="text-xs font-semibold px-2 py-1 rounded bg-emerald-500/20 text-emerald-400">No Alert</span>
+                </div>
+                
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-white">Moderate (51-100)</label>
+                    <div class="flex items-center">
+                        <span id="moderateValue" class="text-yellow-400 mr-3">75</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="moderateToggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <input type="range" id="moderateSlider" class="alert-threshold-slider slider-yellow" min="51" max="100" value="75">
+                
+                <div class="flex justify-between items-center mb-2 mt-4">
+                    <label class="text-white">Unhealthy for Sensitive Groups (101-150)</label>
+                    <div class="flex items-center">
+                        <span id="sensitiveValue" class="text-orange-400 mr-3">125</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="sensitiveToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <input type="range" id="sensitiveSlider" class="alert-threshold-slider slider-orange" min="101" max="150" value="125">
+                
+                <div class="flex justify-between items-center mb-2 mt-4">
+                    <label class="text-white">Unhealthy (151-200)</label>
+                    <div class="flex items-center">
+                        <span id="unhealthyValue" class="text-red-400 mr-3">151</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="unhealthyToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <input type="range" id="unhealthySlider" class="alert-threshold-slider slider-red" min="151" max="200" value="151">
+                
+                <div class="flex justify-between items-center mb-2 mt-4">
+                    <label class="text-white">Very Unhealthy & Hazardous (201+)</label>
+                    <div class="flex items-center">
+                        <span id="hazardousValue" class="text-purple-400 mr-3">201</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="hazardousToggle" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+                <input type="range" id="hazardousSlider" class="alert-threshold-slider slider-purple" min="201" max="350" value="201">
+            </div>
+        </div>
+        
+        <div class="glass-card p-5 mb-6">
+            <h3 class="text-white text-lg font-semibold mb-4">Alert Locations</h3>
+            <p class="text-gray-300 mb-4">Select locations you want to receive alerts for.</p>
+            
+            <div class="flex items-center mb-2">
+                <input type="text" id="locationInput" placeholder="Add a location..." class="bg-gray-800/80 text-white border border-gray-700 rounded-lg px-3 py-2 w-full focus:outline-none focus:border-emerald-500">
+                <button id="addLocationBtn" class="ml-2 px-4 py-2 bg-emerald-500/20 text-emerald-400 rounded-lg hover:bg-emerald-500/30">Add</button>
+            </div>
+            
+            <div id="locationsList" class="location-list">
+                <div class="location-badge">
+                    <span>Colombo Central</span>
+                    <span class="remove-btn">×</span>
+                </div>
+                <div class="location-badge">
+                    <span>Home</span>
+                    <span class="remove-btn">×</span>
+                </div>
+                <div class="location-badge">
+                    <span>Office</span>
+                    <span class="remove-btn">×</span>
+                </div>
+                <div class="location-badge">
+                    <span>Cinnamon Gardens</span>
+                    <span class="remove-btn">×</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex justify-between">
+            <button class="px-6 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg" id="resetAlertsBtn">Reset to Default</button>
+            <button class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg" id="saveAlertsBtn">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Notification Area -->
+<div id="notificationArea" class="fixed bottom-5 right-5 z-50 w-80 space-y-3">
+    <!-- Notifications will be added here dynamically -->
+</div>
+
+<!-- Health Insights Modal -->
+<div id="healthModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal close-health">&times;</span>
+        <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Health Insights</h2>
+        
+        <div class="health-tabs">
+            <div class="health-tab active" data-tab="recommendations">Daily Recommendations</div>
+            <div class="health-tab" data-tab="activities">Activities</div>
+            <div class="health-tab" data-tab="profile">Health Profile</div>
+        </div>
+        
+        <div id="recommendationsTab" class="health-content active">
+            <div class="glass-card p-4 mb-4">
+                <h3 class="text-white text-lg font-semibold mb-3">Current Air Quality Recommendations</h3>
+                <p class="text-gray-300 mb-4">Based on the current air quality levels in your area and your health profile, we recommend the following precautions:</p>
+                
+                <div class="health-card health-card-good glass-card p-4">
+                    <div class="flex items-start">
+                        <svg class="health-icon mr-3 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <div>
+                            <h4 class="text-white font-medium">Good Air Quality Today</h4>
+                            <p class="text-gray-300 text-sm mt-1">Air quality is good. Ideal conditions for outdoor activities for most people.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="health-card health-card-moderate glass-card p-4 mt-3">
+                    <div class="flex items-start">
+                        <svg class="health-icon mr-3 text-yellow-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                        <div>
+                            <h4 class="text-white font-medium">Morning Rush Hour Alert</h4>
+                            <p class="text-gray-300 text-sm mt-1">Expected moderate pollution levels between 7-9 AM. Consider rescheduling intense outdoor exercise if you have respiratory conditions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card p-4">
+                <h3 class="text-white text-lg font-semibold mb-3">Personalized Health Tips</h3>
+                
+                <ul class="space-y-3">
+                    <li class="flex items-start">
+                        <svg class="health-icon mr-3 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span class="text-gray-300">Keep windows open today to improve indoor air quality</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="health-icon mr-3 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span class="text-gray-300">Great day for outdoor exercise - no restrictions needed</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="health-icon mr-3 text-emerald-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span class="text-gray-300">Drink plenty of water to stay hydrated, especially during outdoor activities</span>
+                    </li>
+                </ul>
+                
+                <div class="mt-4 pt-4 border-t border-gray-700">
+                    <h4 class="text-white font-medium mb-2">Weekly Health Summary</h4>
+                    <p class="text-gray-300 text-sm">Your air quality exposure this week has been in the good range. No health concerns detected based on your profile.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="activitiesTab" class="health-content">
+            <div class="glass-card p-4 mb-4">
+                <h3 class="text-white text-lg font-semibold mb-3">Outdoor Activities Guidance</h3>
+                <p class="text-gray-300 mb-4">Recommended adjustments for different outdoor activities based on current air quality:</p>
+                
+                <div class="space-y-3">
+                    <div class="glass-card p-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="health-icon mr-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                                </svg>
+                                <span class="text-white">Running/Jogging</span>
+                            </div>
+                            <span class="activity-indicator activity-safe">Safe</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-2">Current air quality is suitable for running or jogging outdoors.</p>
+                    </div>
+                    
+                    <div class="glass-card p-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="health-icon mr-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+                                </svg>
+                                <span class="text-white">Cycling</span>
+                            </div>
+                            <span class="activity-indicator activity-safe">Safe</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-2">Excellent air quality for cycling. Stay hydrated and enjoy your ride.</p>
+                    </div>
+                    
+                    <div class="glass-card p-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="health-icon mr-3 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                </svg>
+                                <span class="text-white">High-Intensity Training</span>
+                            </div>
+                            <span class="activity-indicator activity-caution">Caution</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-2">Consider reducing high-intensity outdoor workouts during morning rush hour (7-9 AM).</p>
+                    </div>
+                    
+                    <div class="glass-card p-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="health-icon mr-3 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span class="text-white">Walking</span>
+                            </div>
+                            <span class="activity-indicator activity-safe">Safe</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mt-2">Walking is safe for all groups throughout the day.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass-card p-4">
+                <h3 class="text-white text-lg font-semibold mb-3">Long-Term Health Impact</h3>
+                
+                <div class="glass-card p-4 mb-3">
+                    <h4 class="text-white font-medium">Air Quality Exposure Analysis</h4>
+                    <div class="flex items-center mt-3">
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-emerald-500 h-2.5 rounded-full" style="width: 85%"></div>
+                        </div>
+                        <span class="text-gray-300 ml-3 text-sm">85%</span>
+                    </div>
+                    <p class="text-gray-400 text-xs mt-2">Percentage of time spent in good air quality conditions</p>
+                </div>
+                
+                <p class="text-gray-300 text-sm">Based on your location data, you've spent 85% of your time in areas with good air quality. Continue with your current habits to maintain this positive trend.</p>
+            </div>
+        </div>
+        
+        <div id="profileTab" class="health-content">
+            <div class="glass-card p-4">
+                <h3 class="text-white text-lg font-semibold mb-3">Your Health Profile</h3>
+                <p class="text-gray-300 mb-4">Customize your profile to receive more accurate health recommendations:</p>
+                
+                <form class="health-profile-form">
+                    <div class="form-group">
+                        <label class="block text-white mb-2">Age Group</label>
+                        <select class="bg-gray-800/80 text-white border border-gray-700 rounded-lg px-3 py-2 w-full focus:outline-none focus:border-emerald-500">
+                            <option value="18-30">18-30</option>
+                            <option value="31-45" selected>31-45</option>
+                            <option value="46-60">46-60</option>
+                            <option value="60+">60+</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="block text-white mb-2">Activity Level</label>
+                        <select class="bg-gray-800/80 text-white border border-gray-700 rounded-lg px-3 py-2 w-full focus:outline-none focus:border-emerald-500">
+                            <option value="sedentary">Mostly Sedentary</option>
+                            <option value="light">Light Activity</option>
+                            <option value="moderate" selected>Moderate Activity</option>
+                            <option value="active">Very Active</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="block text-white mb-2">Health Conditions</label>
+                        <p class="text-gray-400 text-sm mb-2">Select any conditions that apply to you:</p>
+                        
+                        <div class="profile-checkbox-group">
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="asthma">
+                                <span class="text-gray-300">Asthma</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="copd">
+                                <span class="text-gray-300">COPD</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="allergies" checked>
+                                <span class="text-gray-300">Allergies</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="heart">
+                                <span class="text-gray-300">Heart Disease</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="pregnant">
+                                <span class="text-gray-300">Pregnancy</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="conditions[]" value="none">
+                                <span class="text-gray-300">None</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="block text-white mb-2">Outdoor Activities</label>
+                        <p class="text-gray-400 text-sm mb-2">Select your regular activities:</p>
+                        
+                        <div class="profile-checkbox-group">
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="activities[]" value="running" checked>
+                                <span class="text-gray-300">Running</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="activities[]" value="cycling" checked>
+                                <span class="text-gray-300">Cycling</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="activities[]" value="walking" checked>
+                                <span class="text-gray-300">Walking</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="activities[]" value="sports">
+                                <span class="text-gray-300">Team Sports</span>
+                            </label>
+                            <label class="profile-checkbox-item">
+                                <input type="checkbox" name="activities[]" value="gardening">
+                                <span class="text-gray-300">Gardening</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end mt-6">
+                        <button type="button" class="px-6 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg" id="saveProfileBtn">Save Profile</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -1115,6 +1859,367 @@
                 <p class="text-white">${new Date().toLocaleString()}</p>
             </div>
         `;
+    }
+
+    // Custom Alerts Modal Functionality
+    var alertsModal = document.getElementById("alertsModal");
+    var alertsBtn = document.getElementById("manageAlertsBtn");
+    var closeAlertsBtn = document.getElementsByClassName("close-alerts")[0];
+    var saveAlertsBtn = document.getElementById("saveAlertsBtn");
+    var resetAlertsBtn = document.getElementById("resetAlertsBtn");
+    var addLocationBtn = document.getElementById("addLocationBtn");
+    var locationInput = document.getElementById("locationInput");
+    
+    // Alert thresholds sliders and toggles
+    var moderateSlider = document.getElementById("moderateSlider");
+    var sensitiveSlider = document.getElementById("sensitiveSlider");
+    var unhealthySlider = document.getElementById("unhealthySlider");
+    var hazardousSlider = document.getElementById("hazardousSlider");
+    
+    var moderateValue = document.getElementById("moderateValue");
+    var sensitiveValue = document.getElementById("sensitiveValue");
+    var unhealthyValue = document.getElementById("unhealthyValue");
+    var hazardousValue = document.getElementById("hazardousValue");
+    
+    var alertsToggle = document.getElementById("alertsToggle");
+    var dashboardToggle = document.getElementById("dashboardToggle");
+    var emailToggle = document.getElementById("emailToggle");
+    
+    var moderateToggle = document.getElementById("moderateToggle");
+    var sensitiveToggle = document.getElementById("sensitiveToggle");
+    var unhealthyToggle = document.getElementById("unhealthyToggle");
+    var hazardousToggle = document.getElementById("hazardousToggle");
+    
+    // User alert settings - would normally be stored in a database
+    var alertSettings = {
+        enabled: true,
+        dashboardNotifications: true,
+        emailNotifications: false,
+        thresholds: {
+            moderate: {
+                enabled: false,
+                value: 75
+            },
+            sensitive: {
+                enabled: true,
+                value: 125
+            },
+            unhealthy: {
+                enabled: true,
+                value: 151
+            },
+            hazardous: {
+                enabled: true,
+                value: 201
+            }
+        },
+        locations: ["Colombo Central", "Home", "Office", "Cinnamon Gardens"]
+    };
+    
+    // Update sliders and toggles when values change
+    moderateSlider.oninput = function() {
+        moderateValue.textContent = this.value;
+    }
+    
+    sensitiveSlider.oninput = function() {
+        sensitiveValue.textContent = this.value;
+    }
+    
+    unhealthySlider.oninput = function() {
+        unhealthyValue.textContent = this.value;
+    }
+    
+    hazardousSlider.oninput = function() {
+        hazardousValue.textContent = this.value;
+    }
+    
+    // Open alerts modal
+    alertsBtn.onclick = function() {
+        alertsModal.style.display = "block";
+        loadAlertSettings();
+    }
+    
+    // Close alerts modal
+    closeAlertsBtn.onclick = function() {
+        alertsModal.style.display = "none";
+    }
+    
+    // Save alert settings
+    saveAlertsBtn.onclick = function() {
+        saveAlertSettings();
+        alertsModal.style.display = "none";
+        
+        // Show confirmation notification
+        showNotification({
+            title: "Alert Settings Saved",
+            message: "Your alert preferences have been updated.",
+            type: "success"
+        });
+        
+        // Simulate an alert based on new settings (for demo purposes)
+        setTimeout(function() {
+            if (alertSettings.enabled && alertSettings.thresholds.unhealthy.enabled) {
+                showNotification({
+                    title: "Unhealthy Air Quality Alert",
+                    message: "AQI of 155 detected in Colombo Central - Unhealthy air quality level.",
+                    type: "danger"
+                });
+            }
+        }, 3000);
+    }
+    
+    // Reset to default settings
+    resetAlertsBtn.onclick = function() {
+        // Default settings
+        alertSettings = {
+            enabled: true,
+            dashboardNotifications: true,
+            emailNotifications: false,
+            thresholds: {
+                moderate: {
+                    enabled: false,
+                    value: 75
+                },
+                sensitive: {
+                    enabled: true,
+                    value: 125
+                },
+                unhealthy: {
+                    enabled: true,
+                    value: 151
+                },
+                hazardous: {
+                    enabled: true,
+                    value: 201
+                }
+            },
+            locations: ["Colombo Central", "Home", "Office", "Cinnamon Gardens"]
+        };
+        
+        // Load settings to UI
+        loadAlertSettings();
+        
+        // Show confirmation
+        showNotification({
+            title: "Settings Reset",
+            message: "Alert settings have been reset to default values.",
+            type: "info"
+        });
+    }
+    
+    // Add new location
+    addLocationBtn.onclick = function() {
+        var location = locationInput.value.trim();
+        if (location && !alertSettings.locations.includes(location)) {
+            alertSettings.locations.push(location);
+            updateLocationsList();
+            locationInput.value = "";
+        }
+    }
+    
+    // Update locations list UI
+    function updateLocationsList() {
+        var locationsList = document.getElementById("locationsList");
+        locationsList.innerHTML = "";
+        
+        alertSettings.locations.forEach(function(location) {
+            var badge = document.createElement("div");
+            badge.className = "location-badge";
+            badge.innerHTML = `
+                <span>${location}</span>
+                <span class="remove-btn">×</span>
+            `;
+            
+            badge.querySelector(".remove-btn").onclick = function() {
+                alertSettings.locations = alertSettings.locations.filter(loc => loc !== location);
+                updateLocationsList();
+            };
+            
+            locationsList.appendChild(badge);
+        });
+    }
+    
+    // Load settings to UI
+    function loadAlertSettings() {
+        // Main toggles
+        alertsToggle.checked = alertSettings.enabled;
+        dashboardToggle.checked = alertSettings.dashboardNotifications;
+        emailToggle.checked = alertSettings.emailNotifications;
+        
+        // Threshold values and toggles
+        moderateSlider.value = alertSettings.thresholds.moderate.value;
+        moderateValue.textContent = alertSettings.thresholds.moderate.value;
+        moderateToggle.checked = alertSettings.thresholds.moderate.enabled;
+        
+        sensitiveSlider.value = alertSettings.thresholds.sensitive.value;
+        sensitiveValue.textContent = alertSettings.thresholds.sensitive.value;
+        sensitiveToggle.checked = alertSettings.thresholds.sensitive.enabled;
+        
+        unhealthySlider.value = alertSettings.thresholds.unhealthy.value;
+        unhealthyValue.textContent = alertSettings.thresholds.unhealthy.value;
+        unhealthyToggle.checked = alertSettings.thresholds.unhealthy.enabled;
+        
+        hazardousSlider.value = alertSettings.thresholds.hazardous.value;
+        hazardousValue.textContent = alertSettings.thresholds.hazardous.value;
+        hazardousToggle.checked = alertSettings.thresholds.hazardous.enabled;
+        
+        // Update locations list
+        updateLocationsList();
+    }
+    
+    // Save settings from UI
+    function saveAlertSettings() {
+        // Main toggles
+        alertSettings.enabled = alertsToggle.checked;
+        alertSettings.dashboardNotifications = dashboardToggle.checked;
+        alertSettings.emailNotifications = emailToggle.checked;
+        
+        // Threshold values and toggles
+        alertSettings.thresholds.moderate.value = parseInt(moderateSlider.value);
+        alertSettings.thresholds.moderate.enabled = moderateToggle.checked;
+        
+        alertSettings.thresholds.sensitive.value = parseInt(sensitiveSlider.value);
+        alertSettings.thresholds.sensitive.enabled = sensitiveToggle.checked;
+        
+        alertSettings.thresholds.unhealthy.value = parseInt(unhealthySlider.value);
+        alertSettings.thresholds.unhealthy.enabled = unhealthyToggle.checked;
+        
+        alertSettings.thresholds.hazardous.value = parseInt(hazardousSlider.value);
+        alertSettings.thresholds.hazardous.enabled = hazardousToggle.checked;
+        
+        // In a real application, you would send these settings to the server
+        console.log("Alert settings saved:", alertSettings);
+    }
+    
+    // Show notification
+    function showNotification(data) {
+        if (!alertSettings.enabled || !alertSettings.dashboardNotifications) {
+            console.log("Notifications disabled");
+            return;
+        }
+        
+        var notificationArea = document.getElementById("notificationArea");
+        var notification = document.createElement("div");
+        notification.className = "notification-item glass-card p-4 mb-3";
+        
+        // Set background color based on notification type
+        var bgColor = "bg-emerald-500/20";
+        var textColor = "text-emerald-400";
+        
+        if (data.type === "danger") {
+            bgColor = "bg-red-500/20";
+            textColor = "text-red-400";
+        } else if (data.type === "warning") {
+            bgColor = "bg-yellow-500/20";
+            textColor = "text-yellow-400";
+        } else if (data.type === "info") {
+            bgColor = "bg-blue-500/20";
+            textColor = "text-blue-400";
+        }
+        
+        notification.classList.add(bgColor);
+        
+        notification.innerHTML = `
+            <div class="notification-header mb-2">
+                <h4 class="font-semibold ${textColor}">${data.title}</h4>
+                <span class="notification-dismiss">×</span>
+            </div>
+            <p class="text-sm text-gray-300">${data.message}</p>
+        `;
+        
+        // Add notification dot for emphasis
+        var dot = document.createElement("span");
+        dot.className = "notification-dot";
+        notification.appendChild(dot);
+        
+        // Add dismiss functionality
+        notification.querySelector(".notification-dismiss").onclick = function() {
+            notification.style.opacity = "0";
+            notification.style.transform = "translateX(20px)";
+            setTimeout(function() {
+                notificationArea.removeChild(notification);
+            }, 300);
+        };
+        
+        notificationArea.appendChild(notification);
+        
+        // Auto-dismiss after 10 seconds
+        setTimeout(function() {
+            if (notification.parentNode === notificationArea) {
+                notification.style.opacity = "0";
+                notification.style.transform = "translateX(20px)";
+                setTimeout(function() {
+                    if (notification.parentNode === notificationArea) {
+                        notificationArea.removeChild(notification);
+                    }
+                }, 300);
+            }
+        }, 10000);
+    }
+    
+    // Initialize
+    window.addEventListener('load', function() {
+        // Show sample notification when page loads
+        setTimeout(function() {
+            if (alertSettings.enabled && alertSettings.dashboardNotifications) {
+                showNotification({
+                    title: "Welcome to Air Quality Dashboard",
+                    message: "Your air quality alerts are active. You'll be notified of any significant changes.",
+                    type: "info"
+                });
+            }
+        }, 2000);
+    });
+
+    // Health Insights Modal Functionality
+    var healthModal = document.getElementById("healthModal");
+    var healthBtn = document.getElementById("viewInsightsBtn");
+    var closeHealthBtn = document.getElementsByClassName("close-health")[0];
+    var saveProfileBtn = document.getElementById("saveProfileBtn");
+    var healthTabs = document.querySelectorAll('.health-tab');
+    var healthContents = document.querySelectorAll('.health-content');
+    
+    // Open health modal
+    healthBtn.onclick = function() {
+        healthModal.style.display = "block";
+    }
+    
+    // Close health modal
+    closeHealthBtn.onclick = function() {
+        healthModal.style.display = "none";
+    }
+    
+    // Tab switching functionality
+    healthTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Remove active class from all tabs and content
+            healthTabs.forEach(t => t.classList.remove('active'));
+            healthContents.forEach(c => c.classList.remove('active'));
+            
+            // Add active class to current tab
+            this.classList.add('active');
+            
+            // Show corresponding content
+            var tabName = this.getAttribute('data-tab');
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        });
+    });
+    
+    // Save profile button
+    saveProfileBtn.onclick = function() {
+        // Simulate saving profile
+        showNotification({
+            title: "Health Profile Updated",
+            message: "Your health profile has been saved. Recommendations will be personalized based on your information.",
+            type: "success"
+        });
+        
+        // Switch to recommendations tab
+        healthTabs.forEach(t => t.classList.remove('active'));
+        healthContents.forEach(c => c.classList.remove('active'));
+        
+        document.querySelector('[data-tab="recommendations"]').classList.add('active');
+        document.getElementById('recommendationsTab').classList.add('active');
     }
 </script>
 </x-app-layout> 
