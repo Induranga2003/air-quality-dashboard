@@ -1,609 +1,664 @@
-<x-app-layout>
-<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-    .glass-card {
-        /* background: rgba(255, 255, 255, 0.08); */
-        background: rgba(255, 255, 255, 0.15);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-radius: 16px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .btn-gradient {
-        background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
-        transition: all 0.3s ease;
-    }
-    .btn-gradient:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
-    }
-    .feature-icon {
-        width: 50px;
-        height: 50px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        background: rgba(74, 222, 128, 0.1);
-        margin-bottom: 0.75rem;
-    }
-    .action-btn {
-        background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-        transition: all 0.3s ease;
-    }
-    .action-btn:hover {
-        background: linear-gradient(135deg, #059669 0%, #0891b2 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
-    }
-    .title-gradient {
-        background: linear-gradient(to right, #10b981, #06b6d4);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Dashboard - Colombo Air Quality Monitoring</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        #map {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(59, 130, 246, 0.4);
+        }
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(74, 222, 128, 0.1);
+            margin-bottom: 0.75rem;
+        }
+        .action-btn {
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #0891b2 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.4);
+        }
+        .title-gradient {
+            background: linear-gradient(to right, #10b981, #06b6d4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
     
-    /* Map Preview Modal Styles */
-    .modal {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 1000;
-        background-color: rgba(0, 0, 0, 0.7);
-        overflow: auto;
-    }
+        /* Map Preview Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
     
-    .modal-content {
-        position: relative;
-        background: rgba(17, 24, 39, 0.95);
-        margin: 5% auto;
-        padding: 25px;
-        width: 90%;
-        max-width: 800px;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-        animation: modalFadeIn 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-    }
+        .modal-content {
+            position: relative;
+            background: rgba(17, 24, 39, 0.95);
+            margin: 5% auto;
+            padding: 25px;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            animation: modalFadeIn 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
     
-    .close-modal {
-        position: absolute;
-        top: 15px;
-        right: 20px;
-        color: #ffffff;
-        font-size: 28px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: color 0.2s ease;
-        z-index: 10;
-    }
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            z-index: 10;
+        }
     
-    .close-modal:hover {
-        color: #10b981;
-    }
+        .close-modal:hover {
+            color: #10b981;
+        }
     
-    .preview-map-container {
-        width: 100%;
-        height: 400px;
-        border-radius: 12px;
-        overflow: hidden;
-        margin-bottom: 20px;
-    }
+        .preview-map-container {
+            width: 100%;
+            height: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
     
-    .sensor-details {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-        gap: 15px;
-    }
+        .sensor-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
     
-    .sensor-detail-item {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
-        padding: 12px;
-        display: flex;
-        flex-direction: column;
-    }
+        .sensor-detail-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
     
-    .sensor-label {
-        font-size: 0.8rem;
-        color: #a1a1aa;
-        margin-bottom: 4px;
-    }
+        .sensor-label {
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            margin-bottom: 4px;
+        }
     
-    .sensor-value {
-        font-size: 1.1rem;
-        color: white;
-        font-weight: 600;
-    }
+        .sensor-value {
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+        }
     
-    .air-quality-badge {
-        display: inline-block;
-        padding: 3px 10px;
-        border-radius: 9999px;
-        font-size: 0.75rem;
-        font-weight: 600;
-        margin-top: 5px;
-    }
+        .air-quality-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 5px;
+        }
     
-    .air-quality-good {
-        background-color: rgba(16, 185, 129, 0.2);
-        color: #34d399;
-    }
+        .air-quality-good {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
     
-    .air-quality-moderate {
-        background-color: rgba(245, 158, 11, 0.2);
-        color: #fbbf24;
-    }
+        .air-quality-moderate {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
     
-    .air-quality-poor {
-        background-color: rgba(239, 68, 68, 0.2);
-        color: #f87171;
-    }
+        .air-quality-poor {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
     
-    @keyframes modalFadeIn {
-        from {
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    
+        /* Chart styles */
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+    
+        .time-period-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+    
+        .time-period-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #d1d5db;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+    
+        .time-period-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    
+        .time-period-btn.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
+    
+        .sensor-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+    
+        .sensor-button {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+        }
+    
+        .sensor-button:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    
+        .sensor-button.active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+    
+        .sensor-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+    
+        .sensor-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+    
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+    
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+        }
+    
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            margin-right: 6px;
+        }
+    
+        /* Alert Configuration Styles */
+        .alerts-container {
+            margin-bottom: 20px;
+        }
+    
+        .alert-threshold-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            margin: 10px 0;
+        }
+    
+        .alert-threshold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+    
+        .alert-threshold-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+    
+        .slider-green::-webkit-slider-thumb {
+            background: #10b981;
+        }
+    
+        .slider-yellow::-webkit-slider-thumb {
+            background: #f59e0b;
+        }
+    
+        .slider-orange::-webkit-slider-thumb {
+            background: #f97316;
+        }
+    
+        .slider-red::-webkit-slider-thumb {
+            background: #ef4444;
+        }
+    
+        .slider-purple::-webkit-slider-thumb {
+            background: #8b5cf6;
+        }
+    
+        .slider-purple::-moz-range-thumb {
+            background: #8b5cf6;
+        }
+    
+        .slider-red::-moz-range-thumb {
+            background: #ef4444;
+        }
+    
+        .slider-orange::-moz-range-thumb {
+            background: #f97316;
+        }
+    
+        .slider-yellow::-moz-range-thumb {
+            background: #f59e0b;
+        }
+    
+        .slider-green::-moz-range-thumb {
+            background: #10b981;
+        }
+    
+        .aqi-gradient {
+            height: 8px;
+            border-radius: 4px;
+            margin: 5px 0 20px;
+            background: linear-gradient(to right, 
+                #10b981 0%, 
+                #f59e0b 25%, 
+                #f97316 50%, 
+                #ef4444 75%, 
+                #8b5cf6 100%
+            );
+        }
+    
+        .aqi-level-marker {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+    
+        .aqi-marker {
+            position: relative;
+            width: 2px;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+    
+        .aqi-marker::after {
+            content: attr(data-value);
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 24px;
+        }
+    
+        .toggle-switch input {
             opacity: 0;
-            transform: translateY(-20px);
+            width: 0;
+            height: 0;
         }
-        to {
+    
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.2);
+            transition: .4s;
+            border-radius: 24px;
+        }
+    
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+    
+        input:checked + .toggle-slider {
+            background-color: #10b981;
+        }
+    
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+    
+        .location-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+    
+        .location-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 6px 12px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-size: 0.875rem;
+        }
+    
+        .location-badge .remove-btn {
+            margin-left: 8px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+    
+        .location-badge .remove-btn:hover {
             opacity: 1;
-            transform: translateY(0);
         }
-    }
     
-    /* Chart styles */
-    .chart-container {
-        width: 100%;
-        height: 300px;
-        margin-bottom: 20px;
-    }
+        .notification-item {
+            opacity: 0;
+            transform: translateX(20px);
+            animation: slideIn 0.3s forwards;
+            position: relative;
+        }
     
-    .time-period-selector {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 15px;
-    }
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
     
-    .time-period-btn {
-        padding: 6px 14px;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.08);
-        color: #d1d5db;
-        font-size: 0.875rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
+        .notification-dismiss {
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
     
-    .time-period-btn:hover {
-        background: rgba(255, 255, 255, 0.15);
-    }
-    
-    .time-period-btn.active {
-        background: rgba(16, 185, 129, 0.2);
-        color: #34d399;
-    }
-    
-    .sensor-selector {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    }
-    
-    .sensor-button {
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 8px;
-        padding: 8px 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        border: 1px solid transparent;
-        display: flex;
-        align-items: center;
-    }
-    
-    .sensor-button:hover {
-        background: rgba(255, 255, 255, 0.15);
-    }
-    
-    .sensor-button.active {
-        border-color: #10b981;
-        background: rgba(16, 185, 129, 0.1);
-    }
-    
-    .sensor-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        margin-right: 8px;
-    }
-    
-    .sensor-info {
-        display: flex;
-        flex-direction: column;
-        gap: 3px;
-    }
-    
-    .chart-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-top: 10px;
-    }
-    
-    .legend-item {
-        display: flex;
-        align-items: center;
-        font-size: 0.875rem;
-    }
-    
-    .legend-color {
-        width: 12px;
-        height: 12px;
-        border-radius: 2px;
-        margin-right: 6px;
-    }
-    
-    /* Alert Configuration Styles */
-    .alerts-container {
-        margin-bottom: 20px;
-    }
-    
-    .alert-threshold-slider {
-        width: 100%;
-        -webkit-appearance: none;
-        height: 8px;
-        border-radius: 4px;
-        background: rgba(255, 255, 255, 0.1);
-        outline: none;
-        margin: 10px 0;
-    }
-    
-    .alert-threshold-slider::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: #10b981;
-        cursor: pointer;
-        border: 2px solid white;
-    }
-    
-    .alert-threshold-slider::-moz-range-thumb {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: #10b981;
-        cursor: pointer;
-        border: 2px solid white;
-    }
-    
-    .slider-green::-webkit-slider-thumb {
-        background: #10b981;
-    }
-    
-    .slider-yellow::-webkit-slider-thumb {
-        background: #f59e0b;
-    }
-    
-    .slider-orange::-webkit-slider-thumb {
-        background: #f97316;
-    }
-    
-    .slider-red::-webkit-slider-thumb {
-        background: #ef4444;
-    }
-    
-    .slider-purple::-webkit-slider-thumb {
-        background: #8b5cf6;
-    }
-    
-    .slider-purple::-moz-range-thumb {
-        background: #8b5cf6;
-    }
-    
-    .slider-red::-moz-range-thumb {
-        background: #ef4444;
-    }
-    
-    .slider-orange::-moz-range-thumb {
-        background: #f97316;
-    }
-    
-    .slider-yellow::-moz-range-thumb {
-        background: #f59e0b;
-    }
-    
-    .slider-green::-moz-range-thumb {
-        background: #10b981;
-    }
-    
-    .aqi-gradient {
-        height: 8px;
-        border-radius: 4px;
-        margin: 5px 0 20px;
-        background: linear-gradient(to right, 
-            #10b981 0%, 
-            #f59e0b 25%, 
-            #f97316 50%, 
-            #ef4444 75%, 
-            #8b5cf6 100%
-        );
-    }
-    
-    .aqi-level-marker {
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 10px;
-    }
-    
-    .aqi-marker {
-        position: relative;
-        width: 2px;
-        height: 8px;
-        background-color: rgba(255, 255, 255, 0.5);
-    }
-    
-    .aqi-marker::after {
-        content: attr(data-value);
-        position: absolute;
-        bottom: -18px;
-        left: 50%;
-        transform: translateX(-50%);
-        font-size: 10px;
-        color: rgba(255, 255, 255, 0.7);
-    }
-    
-    .toggle-switch {
-        position: relative;
-        display: inline-block;
-        width: 48px;
-        height: 24px;
-    }
-    
-    .toggle-switch input {
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-    
-    .toggle-slider {
-        position: absolute;
-        cursor: pointer;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background-color: rgba(255, 255, 255, 0.2);
-        transition: .4s;
-        border-radius: 24px;
-    }
-    
-    .toggle-slider:before {
-        position: absolute;
-        content: "";
-        height: 18px;
-        width: 18px;
-        left: 3px;
-        bottom: 3px;
-        background-color: white;
-        transition: .4s;
-        border-radius: 50%;
-    }
-    
-    input:checked + .toggle-slider {
-        background-color: #10b981;
-    }
-    
-    input:checked + .toggle-slider:before {
-        transform: translateX(24px);
-    }
-    
-    .location-list {
-        max-height: 250px;
-        overflow-y: auto;
-        margin-top: 15px;
-    }
-    
-    .location-badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 16px;
-        padding: 6px 12px;
-        margin-right: 8px;
-        margin-bottom: 8px;
-        font-size: 0.875rem;
-    }
-    
-    .location-badge .remove-btn {
-        margin-left: 8px;
-        opacity: 0.6;
-        transition: opacity 0.2s;
-        cursor: pointer;
-    }
-    
-    .location-badge .remove-btn:hover {
-        opacity: 1;
-    }
-    
-    .notification-item {
-        opacity: 0;
-        transform: translateX(20px);
-        animation: slideIn 0.3s forwards;
-        position: relative;
-    }
-    
-    .notification-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    
-    .notification-dismiss {
-        cursor: pointer;
-        opacity: 0.7;
-        transition: opacity 0.2s;
-    }
-    
-    .notification-dismiss:hover {
-        opacity: 1;
-    }
-    
-    @keyframes slideIn {
-        to {
+        .notification-dismiss:hover {
             opacity: 1;
-            transform: translateX(0);
         }
-    }
     
-    .notification-dot {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background-color: #ef4444;
-    }
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
     
-    /* Health Insights Styles */
-    .health-card {
-        margin-bottom: 15px;
-        border-left: 4px solid;
-        transition: all 0.3s ease;
-    }
+        .notification-dot {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ef4444;
+        }
     
-    .health-card:hover {
-        transform: translateY(-2px);
-    }
+        /* Health Insights Styles */
+        .health-card {
+            margin-bottom: 15px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
     
-    .health-card-good {
-        border-color: #10b981;
-    }
+        .health-card:hover {
+            transform: translateY(-2px);
+        }
     
-    .health-card-moderate {
-        border-color: #f59e0b;
-    }
+        .health-card-good {
+            border-color: #10b981;
+        }
     
-    .health-card-unhealthy {
-        border-color: #ef4444;
-    }
+        .health-card-moderate {
+            border-color: #f59e0b;
+        }
     
-    .health-icon {
-        width: 24px;
-        height: 24px;
-    }
+        .health-card-unhealthy {
+            border-color: #ef4444;
+        }
     
-    .health-tabs {
-        display: flex;
-        margin-bottom: 20px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+        .health-icon {
+            width: 24px;
+            height: 24px;
+        }
     
-    .health-tab {
-        padding: 10px 16px;
-        cursor: pointer;
-        position: relative;
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.6);
-        transition: all 0.2s;
-    }
+        .health-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
     
-    .health-tab:hover {
-        color: rgba(255, 255, 255, 0.9);
-    }
+        .health-tab {
+            padding: 10px 16px;
+            cursor: pointer;
+            position: relative;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            transition: all 0.2s;
+        }
     
-    .health-tab.active {
-        color: #10b981;
-    }
+        .health-tab:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
     
-    .health-tab.active:after {
-        content: '';
-        position: absolute;
-        bottom: -1px;
-        left: 0;
-        right: 0;
-        height: 2px;
-        background: #10b981;
-    }
+        .health-tab.active {
+            color: #10b981;
+        }
     
-    .health-content {
-        display: none;
-    }
+        .health-tab.active:after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #10b981;
+        }
     
-    .health-content.active {
-        display: block;
-    }
+        .health-content {
+            display: none;
+        }
     
-    .activity-indicator {
-        display: inline-block;
-        padding: 3px 8px;
-        border-radius: 9999px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        margin-left: 8px;
-    }
+        .health-content.active {
+            display: block;
+        }
     
-    .activity-safe {
-        background-color: rgba(16, 185, 129, 0.2);
-        color: #34d399;
-    }
+        .activity-indicator {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
     
-    .activity-caution {
-        background-color: rgba(245, 158, 11, 0.2);
-        color: #fbbf24;
-    }
+        .activity-safe {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+        }
     
-    .activity-avoid {
-        background-color: rgba(239, 68, 68, 0.2);
-        color: #f87171;
-    }
+        .activity-caution {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+        }
     
-    .health-profile-form {
-        margin-top: 20px;
-    }
+        .activity-avoid {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+        }
     
-    .form-group {
-        margin-bottom: 15px;
-    }
+        .health-profile-form {
+            margin-top: 20px;
+        }
     
-    .profile-checkbox-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        margin-top: 10px;
-    }
+        .form-group {
+            margin-bottom: 15px;
+        }
     
-    .profile-checkbox-item {
-        display: flex;
-        align-items: center;
-        background: rgba(255, 255, 255, 0.05);
-        padding: 8px 12px;
-        border-radius: 8px;
-        cursor: pointer;
-    }
+        .profile-checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
     
-    .profile-checkbox-item input {
-        margin-right: 8px;
-    }
-</style>
-
-<!-- Map Background Container -->
-<div class="relative min-h-screen text-white bg-gray-900">
-    <!-- Map -->
-    <div id="map" class="fixed inset-0 z-0"></div>
+        .profile-checkbox-item {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
     
-    <!-- Gradient Overlay -->
+        .profile-checkbox-item input {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col min-h-screen text-white bg-gray-900">
+    <div id="map"></div>
     <div class="absolute inset-0 bg-gradient-to-br from-gray-900/80 to-emerald-900/30 z-10"></div>
     
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full glass-card shadow-lg z-20">
+        <nav class="flex justify-between items-center max-w-7xl mx-auto p-5">
+            <div class="flex items-center space-x-3">
+                <a href="{{ url('/') }}" class="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-transparent">Colombo AirTracker</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('dashboard') }}" class="flex items-center text-gray-200 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    Dashboard
+                </a>
+                <a href="{{ route('map') }}" class="flex items-center text-gray-200 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                    </svg>
+                    Map
+                </a>
+                <div class="relative">
+                    <button onclick="toggleDropdown()" class="flex items-center text-gray-200 hover:text-white">
+                        <img src="{{ Auth::user()->profile_photo_url }}" class="h-8 w-8 rounded-full object-cover mr-2">
+                        <span>{{ Auth::user()->name }}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div id="userDropdown" class="absolute right-0 mt-2 w-48 glass-card shadow-lg rounded-md py-1 hidden z-50">
+                        <a href="{{ route('profile.show') }}" class="block px-4 py-2 text-sm text-gray-200 hover:bg-white/10">Profile</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-white/10">Log Out</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+<!-- Container for dashboard content with proper margin from fixed header -->
+<div class="relative min-h-screen text-white bg-gray-900 pt-24">
     <!-- Content Container -->
     <div class="relative z-20">
         <div class="py-6">
@@ -617,7 +672,7 @@
                 <!-- User Stats/Info Cards -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
                     <!-- Current Air Quality Card -->
-                    <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-gray-700/50">
+                    <div class="glass-card rounded-xl overflow-hidden shadow-lg">
                         <div class="px-4 py-5 sm:p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 bg-emerald-500/10 rounded-md p-3">
@@ -640,7 +695,7 @@
                     </div>
 
                     <!-- Nearby Sensors Card -->
-                    <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-gray-700/50">
+                    <div class="glass-card rounded-xl overflow-hidden shadow-lg">
                         <div class="px-4 py-5 sm:p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 bg-emerald-500/10 rounded-md p-3">
@@ -664,7 +719,7 @@
                     </div>
 
                     <!-- Air Quality Trend Card -->
-                    <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-gray-700/50">
+                    <div class="glass-card rounded-xl overflow-hidden shadow-lg">
                         <div class="px-4 py-5 sm:p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 bg-emerald-500/10 rounded-md p-3">
@@ -687,7 +742,7 @@
                     </div>
 
                     <!-- Alerts Card -->
-                    <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-gray-700/50">
+                    <div class="glass-card rounded-xl overflow-hidden shadow-lg">
                         <div class="px-4 py-5 sm:p-6">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 bg-emerald-500/10 rounded-md p-3">
@@ -713,7 +768,7 @@
                 <!-- Main Content Cards Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                     <!-- Air Quality Map Card -->
-                    <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50">
+                    <div class="glass-card rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:transform hover:scale-[1.01] hover:shadow-lg">
                         <div class="p-5">
                             <div class="flex items-center mb-4">
                                 <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -721,7 +776,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                                     </svg>
                                 </div>
-                                <h3 class="ml-3 text-lg font-semibold text-white">Air Quality Map</h3>
+                                <h3 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Air Quality Map</h3>
                             </div>
                             <p class="text-gray-300 mb-4">View real-time air quality across Colombo.</p>
                             <div id="mapPreviewTrigger" class="bg-gray-800/50 rounded-lg h-32 flex items-center justify-center mb-4 cursor-pointer hover:bg-gray-700/50 transition-all duration-300">
@@ -737,7 +792,7 @@
                     </div>
 
                     <!-- Personal Data Card -->
-                    <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50">
+                    <div class="glass-card rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:transform hover:scale-[1.01] hover:shadow-lg">
                         <div class="p-5">
                             <div class="flex items-center mb-4">
                                 <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -745,7 +800,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                 </div>
-                                <h3 class="ml-3 text-lg font-semibold text-white">Your Profile</h3>
+                                <h3 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Your Profile</h3>
                             </div>
                             <p class="text-gray-300 mb-4">Manage your personal settings and preferences.</p>
                             
@@ -764,7 +819,7 @@
                                 </li>
                             </ul>
                             
-                            <a href="{{ route('profile.show') }}" class="block w-full py-3 px-4 text-center btn-gradient rounded-xl font-bold text-white shadow-lg transition-all">
+                            <a href="{{ route('profile.show') }}" class="block w-full py-3 px-4 text-center action-btn rounded-xl font-bold text-white shadow-lg transition-all">
                                 Edit Profile
                             </a>
                         </div>
@@ -1434,13 +1489,25 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Initialize the map
+    function toggleDropdown() {
+        const dropdown = document.getElementById('userDropdown');
+        dropdown.classList.toggle('hidden');
+    }
+    
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('userDropdown');
+        if (!dropdown.classList.contains('hidden') && !e.target.closest('button')) {
+            dropdown.classList.add('hidden');
+        }
+    });
+
+    // Initialize Map
     var map = L.map('map', {
         zoomControl: false,
         attributionControl: false
     }).setView([6.9271, 79.8612], 12); // Centered on Colombo
 
-    // Add tile layer (dark map style)
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; <a href="https://carto.com/">CARTO</a> contributors',
         subdomains: 'abcd',
@@ -1455,7 +1522,6 @@
         radius: 2000
     }).addTo(map);
     
-    // Create pulsing effect
     function pulse() {
         pulseMarker.setRadius(2000);
         pulseMarker.setStyle({fillOpacity: 0.3});
@@ -1470,6 +1536,14 @@
     // Pulse every 5 seconds
     setInterval(pulse, 5000);
     pulse(); // Initial pulse
+
+    // Map Preview Modal
+    var modal = document.getElementById("mapPreviewModal");
+    var mapBtn = document.getElementById("mapPreviewTrigger");
+    var closeBtn = document.getElementsByClassName("close-modal")[0];
+    var previewMap = null;
+
+    // ... rest of existing JavaScript code
 
     // Modal Functionality
     var modal = document.getElementById("mapPreviewModal");
@@ -2222,4 +2296,5 @@
         document.getElementById('recommendationsTab').classList.add('active');
     }
 </script>
-</x-app-layout> 
+</body>
+</html> 
