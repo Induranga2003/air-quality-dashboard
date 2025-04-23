@@ -191,7 +191,7 @@
             
             <!-- Main Content Area -->
             <div class="col-span-2 space-y-6">
-                @if (Laravel\Fortify\Features::canUpdateProfileInformation())
+            @if (Laravel\Fortify\Features::canUpdateProfileInformation())
                 <div id="personal" class="glass-card p-6 section-card">
                     <div class="flex items-center mb-4">
                         <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -203,11 +203,11 @@
                             Personal Information
                         </h2>
                     </div>
-                    @livewire('profile.update-profile-information-form')
+                @livewire('profile.update-profile-information-form')
                 </div>
-                @endif
+            @endif
 
-                @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::updatePasswords()))
+            @if (Laravel\Fortify\Features::enabled(Laravel\Fortify\Features::updatePasswords()))
                 <div id="security" class="glass-card p-6 section-card">
                     <div class="flex items-center mb-4">
                         <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -221,9 +221,9 @@
                     </div>
                     @livewire('profile.update-password-form')
                 </div>
-                @endif
+            @endif
 
-                @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
+            @if (Laravel\Fortify\Features::canManageTwoFactorAuthentication())
                 <div id="two-factor" class="glass-card p-6 section-card">
                     <div class="flex items-center mb-4">
                         <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -237,7 +237,7 @@
                     </div>
                     @livewire('profile.two-factor-authentication-form')
                 </div>
-                @endif
+            @endif
 
                 <div id="sessions" class="glass-card p-6 section-card">
                     <div class="flex items-center mb-4">
@@ -250,10 +250,10 @@
                             Browser Sessions
                         </h2>
                     </div>
-                    @livewire('profile.logout-other-browser-sessions-form')
-                </div>
+                @livewire('profile.logout-other-browser-sessions-form')
+            </div>
 
-                @if (Laravel\Jetstream\Jetstream::hasAccountDeletionFeatures())
+            @if (Laravel\Jetstream\Jetstream::hasAccountDeletionFeatures())
                 <div id="delete" class="glass-card p-6 section-card">
                     <div class="flex items-center mb-4">
                         <div class="bg-red-500/10 p-3 rounded-full">
@@ -267,9 +267,9 @@
                     </div>
                     @livewire('profile.delete-user-form')
                 </div>
-                @endif
-            </div>
+            @endif
         </div>
+    </div>
     </div>
     
     <!-- Footer -->
