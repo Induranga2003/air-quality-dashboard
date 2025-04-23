@@ -292,7 +292,7 @@
 </head>
 <body>
     <div class="top-bar">
-        <h1>Colombo AirTracker</h1>
+        <h1><a href="{{ url('/') }}" style="text-decoration: none; color: inherit;">Colombo AirTracker</a></h1>
         <div id="current-time"></div>
     </div>
 

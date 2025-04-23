@@ -827,14 +827,14 @@
                 </div>
 
                 <!-- Features Grid -->
-                <div class="glass-card rounded-xl shadow-xl overflow-hidden border border-gray-700/50 mb-8">
+                <div class="glass-card rounded-xl shadow-xl overflow-hidden mb-8">
                     <div class="p-6">
                         <span class="inline-block px-4 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-sm font-medium mb-2">FEATURES</span>
-                        <h3 class="text-lg font-medium leading-6 text-white mb-4">Air Quality Features</h3>
+                        <h3 class="text-xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Air Quality Features</h3>
                         
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
                             <!-- Historical Data Feature -->
-                            <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50 hover:border-emerald-400/30 transition-all duration-300">
+                            <div class="glass-card rounded-xl shadow-md overflow-hidden hover:transform hover:scale-[1.02] transition-all duration-300">
                                 <div class="p-5">
                                     <div class="flex items-center mb-4">
                                         <div class="feature-icon">
@@ -842,17 +842,17 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                             </svg>
                                         </div>
-                                        <h4 class="ml-3 text-lg font-semibold text-white">Historical Data</h4>
+                                        <h4 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Historical Data</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Access and visualize historical air quality data.</p>
-                                    <a href="#" id="viewHistoryBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="viewHistoryBtn" class="block w-full px-3 py-2 text-sm action-btn text-white text-center rounded-md transition-all duration-200">
                                         View History
                                     </a>
                                 </div>
                             </div>
 
                             <!-- Custom Alerts Feature -->
-                            <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50 hover:border-emerald-400/30 transition-all duration-300">
+                            <div class="glass-card rounded-xl shadow-md overflow-hidden hover:transform hover:scale-[1.02] transition-all duration-300">
                                 <div class="p-5">
                                     <div class="flex items-center mb-4">
                                         <div class="feature-icon">
@@ -860,17 +860,17 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                                             </svg>
                                         </div>
-                                        <h4 class="ml-3 text-lg font-semibold text-white">Custom Alerts</h4>
+                                        <h4 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Custom Alerts</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Set up personal alerts for your locations of interest.</p>
-                                    <a href="#" id="manageAlertsBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="manageAlertsBtn" class="block w-full px-3 py-2 text-sm action-btn text-white text-center rounded-md transition-all duration-200">
                                         Manage Alerts
                                     </a>
                                 </div>
                             </div>
 
                             <!-- Health Recommendations Feature -->
-                            <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50 hover:border-emerald-400/30 transition-all duration-300">
+                            <div class="glass-card rounded-xl shadow-md overflow-hidden hover:transform hover:scale-[1.02] transition-all duration-300">
                                 <div class="p-5">
                                     <div class="flex items-center mb-4">
                                         <div class="feature-icon">
@@ -878,10 +878,10 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                                             </svg>
                                         </div>
-                                        <h4 class="ml-3 text-lg font-semibold text-white">Health Insights</h4>
+                                        <h4 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Health Insights</h4>
                                     </div>
                                     <p class="text-gray-300 mb-4">Get personalized health recommendations based on air quality.</p>
-                                    <a href="#" id="viewInsightsBtn" class="block w-full px-3 py-2 text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-center rounded-md transition-all duration-200">
+                                    <a href="#" id="viewInsightsBtn" class="block w-full px-3 py-2 text-sm action-btn text-white text-center rounded-md transition-all duration-200">
                                         View Insights
                                     </a>
                                 </div>
@@ -891,7 +891,7 @@
                 </div>
 
                 <!-- Recent Activity Card -->
-                <div class="glass-card rounded-xl shadow-md overflow-hidden border border-gray-700/50 mb-8">
+                <div class="glass-card rounded-xl shadow-md overflow-hidden mb-8">
                     <div class="p-5">
                         <div class="flex items-center mb-4">
                             <div class="bg-emerald-500/10 p-3 rounded-full">
@@ -899,11 +899,11 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                             </div>
-                            <h3 class="ml-3 text-lg font-semibold text-white">Recent Activity</h3>
+                            <h3 class="ml-3 text-lg font-semibold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent">Recent Activity</h3>
                         </div>
                         
                         <div class="space-y-4">
-                            <div class="glass-card p-4 rounded-lg border border-gray-700/50">
+                            <div class="glass-card p-4 rounded-lg hover:bg-white/5 transition-all duration-300">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0">
                                         <div class="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
@@ -920,7 +920,7 @@
                                 </div>
                             </div>
                             
-                            <div class="glass-card p-4 rounded-lg border border-gray-700/50">
+                            <div class="glass-card p-4 rounded-lg hover:bg-white/5 transition-all duration-300">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0">
                                         <div class="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
@@ -936,7 +936,7 @@
                                 </div>
                             </div>
                             
-                            <div class="glass-card p-4 rounded-lg border border-gray-700/50">
+                            <div class="glass-card p-4 rounded-lg hover:bg-white/5 transition-all duration-300">
                                 <div class="flex items-center">
                                     <div class="flex-shrink-0">
                                         <div class="h-8 w-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
@@ -966,7 +966,7 @@
 
 <!-- Map Preview Modal -->
 <div id="mapPreviewModal" class="modal">
-    <div class="modal-content">
+    <div class="modal-content bg-gray-900/95 backdrop-blur-md">
         <span class="close-modal">&times;</span>
         <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Air Quality Map</h2>
         
@@ -1006,7 +1006,7 @@
         <div>
             <h3 class="text-white text-lg font-semibold mb-3">Nearby Sensors</h3>
             <div class="space-y-3">
-                <div class="glass-card p-3 flex items-center justify-between">
+                <div class="glass-card p-3 flex items-center justify-between hover:bg-white/5 transition-all duration-300">
                     <div>
                         <p class="text-white font-medium">Colombo Port</p>
                         <p class="text-gray-400 text-sm">2.5km away</p>
@@ -1016,7 +1016,7 @@
                         <p class="text-gray-300 text-sm mt-1">AQI: 68</p>
                     </div>
                 </div>
-                <div class="glass-card p-3 flex items-center justify-between">
+                <div class="glass-card p-3 flex items-center justify-between hover:bg-white/5 transition-all duration-300">
                     <div>
                         <p class="text-white font-medium">Pettah</p>
                         <p class="text-gray-400 text-sm">1.8km away</p>
@@ -1026,7 +1026,7 @@
                         <p class="text-gray-300 text-sm mt-1">AQI: 72</p>
                     </div>
                 </div>
-                <div class="glass-card p-3 flex items-center justify-between">
+                <div class="glass-card p-3 flex items-center justify-between hover:bg-white/5 transition-all duration-300">
                     <div>
                         <p class="text-white font-medium">Cinnamon Gardens</p>
                         <p class="text-gray-400 text-sm">3.2km away</p>
@@ -1043,7 +1043,7 @@
 
 <!-- Historical Data Modal -->
 <div id="historyModal" class="modal">
-    <div class="modal-content">
+    <div class="modal-content bg-gray-900/95 backdrop-blur-md">
         <span class="close-modal close-history">&times;</span>
         <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Historical Air Quality Data</h2>
         
@@ -1090,7 +1090,7 @@
 
 <!-- Custom Alerts Modal -->
 <div id="alertsModal" class="modal">
-    <div class="modal-content">
+    <div class="modal-content bg-gray-900/95 backdrop-blur-md">
         <span class="close-modal close-alerts">&times;</span>
         <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Custom Alerts Configuration</h2>
         
@@ -1236,14 +1236,9 @@
     </div>
 </div>
 
-<!-- Alert Notification Area -->
-<div id="notificationArea" class="fixed bottom-5 right-5 z-50 w-80 space-y-3">
-    <!-- Notifications will be added here dynamically -->
-</div>
-
 <!-- Health Insights Modal -->
 <div id="healthModal" class="modal">
-    <div class="modal-content">
+    <div class="modal-content bg-gray-900/95 backdrop-blur-md">
         <span class="close-modal close-health">&times;</span>
         <h2 class="text-2xl font-bold bg-gradient-to-r from-emerald-300 to-cyan-300 bg-clip-text text-transparent mb-4">Health Insights</h2>
         
@@ -1485,6 +1480,11 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Alert Notification Area -->
+<div id="notificationArea" class="fixed bottom-5 right-5 z-50 w-80 space-y-3">
+    <!-- Notifications will be dynamically added here -->
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
