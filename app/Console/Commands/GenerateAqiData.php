@@ -6,6 +6,7 @@ use App\Models\Sensor;
 use App\Models\AQIData;
 use Illuminate\Console\Command;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class GenerateAqiData extends Command
 {
@@ -14,35 +15,64 @@ class GenerateAqiData extends Command
 
     public function handle()
     {
-        $sensors = Sensor::all();
-        
-        if ($sensors->isEmpty()) {
-            $this->createDefaultSensors();
+        try {
             $sensors = Sensor::all();
+            
+            if ($sensors->isEmpty()) {
+                $this->createDefaultSensors();
+                $sensors = Sensor::all();
+            }
+
+            foreach ($sensors as $sensor) {
+                $this->generateSensorReading($sensor);
+            }
+
+            $this->info('Generated AQI data for '.$sensors->count().' sensors');
+            Log::info('Generated AQI data', ['sensor_count' => $sensors->count()]);
+        } catch (\Exception $e) {
+            $this->error('Error generating AQI data: ' . $e->getMessage());
+            Log::error('Error generating AQI data', ['error' => $e->getMessage()]);
+            return 1;
         }
 
-        foreach ($sensors as $sensor) {
-            $this->generateSensorReading($sensor);
-        }
-
-        $this->info('Generated AQI data for '.$sensors->count().' sensors');
+        return 0;
     }
 
     protected function generateSensorReading($sensor)
     {
-        // Base values with realistic variations
-        $baseAQI = $this->calculateBaseAQI($sensor);
-        
-        AQIData::create([
-            'sensor_id' => $sensor->id,
-            'aqi_level' => $this->calculateRealisticAQI($baseAQI),
-            'pm25' => $this->calculatePollutantValue(5, 85, 'pm25', $sensor),
-            'pm10' => $this->calculatePollutantValue(10, 120, 'pm10', $sensor),
-            'o3' => $this->calculatePollutantValue(1, 80, 'o3', $sensor) / 100,
-            'no2' => $this->calculatePollutantValue(5, 60, 'no2', $sensor) / 100,
-            'so2' => $this->calculatePollutantValue(2, 40, 'so2', $sensor) / 100,
-            'co' => $this->calculatePollutantValue(1, 50, 'co', $sensor) / 10,
-        ]);
+        try {
+            // Base values with realistic variations
+            $baseAQI = $this->calculateBaseAQI($sensor);
+            $aqi = $this->calculateRealisticAQI($baseAQI);
+            
+            $data = AQIData::create([
+                'sensor_id' => $sensor->id,
+                'aqi_level' => $aqi,
+                'pm25' => $this->calculatePollutantValue(5, 85, 'pm25', $sensor),
+                'pm10' => $this->calculatePollutantValue(10, 120, 'pm10', $sensor),
+                'o3' => $this->calculatePollutantValue(1, 80, 'o3', $sensor) / 100,
+                'no2' => $this->calculatePollutantValue(5, 60, 'no2', $sensor) / 100,
+                'so2' => $this->calculatePollutantValue(2, 40, 'so2', $sensor) / 100,
+                'co' => $this->calculatePollutantValue(1, 50, 'co', $sensor) / 10,
+                'raw_data' => [
+                    'simulated' => true,
+                    'aqi' => $aqi,
+                    'timestamp' => now()->toIso8601String()
+                ]
+            ]);
+
+            Log::info('Generated sensor reading', [
+                'sensor_id' => $sensor->id,
+                'aqi' => $aqi,
+                'sensor_name' => $sensor->name
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error generating sensor reading', [
+                'sensor_id' => $sensor->id,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
+        }
     }
 
     protected function calculateBaseAQI($sensor)
