@@ -9,6 +9,7 @@ use App\Http\Livewire\DataSimulation;
 use App\Http\Livewire\AlertConfiguration;
 use App\Http\Livewire\AdminDashboard;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Middleware\CheckAdmin;
 
 // Public Routes
 Route::get('/', function () {
@@ -24,8 +25,8 @@ Route::get('/map', function () {
 Route::get('/sensors-with-aqi', [AQIController::class, 'getSensorsWithAqi']);
 Route::get('/aqi-history/{sensor}', [AQIController::class, 'getAqiHistory']);
 
-// Admin routes (protected by auth and admin role middleware)
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+// Admin routes (protected by auth and admin middleware)
+Route::middleware(['auth', CheckAdmin::class])->prefix('admin')->group(function () {
     // Admin Dashboard
     Route::get('/dashboard', AdminDashboard::class)->name('admin.dashboard');
     
