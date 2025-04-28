@@ -252,13 +252,13 @@
                                 </div>
                                 <p class="text-gray-400 mb-4">Manage system administrator accounts.</p>
                                 <div class="space-y-2">
-                                    <a href="{{ route('admin.users') }}" class="block w-full px-3 py-2 text-sm bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-md transition-all duration-200">
+                                    <a href="{{ route('admin.users') }}#create" class="block w-full px-3 py-2 text-sm bg-purple-500/10 hover:bg-purple-500/20 text-purple-400 rounded-md transition-all duration-200">
                                         Create New User
                                     </a>
                                     <a href="{{ route('admin.users') }}" class="block w-full px-3 py-2 text-sm bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-md transition-all duration-200">
                                         Manage Users
                                     </a>
-                                    <a href="{{ route('admin.users') }}" class="block w-full px-3 py-2 text-sm bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-md transition-all duration-200">
+                                    <a href="{{ route('admin.users') }}#permissions" class="block w-full px-3 py-2 text-sm bg-gray-700/50 hover:bg-gray-700 text-gray-300 rounded-md transition-all duration-200">
                                         Role Permissions
                                     </a>
                                 </div>
