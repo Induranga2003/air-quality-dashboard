@@ -1,192 +1,297 @@
 <div>
-    <!-- Stats Overview Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <!-- Active Sensors Card -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-emerald-100 rounded-md p-3">
-                        <svg class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">
-                            Active Sensors
-                        </dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">
-                                {{ $activeSensorsCount }}
+    <!-- Map Background Container -->
+    <div class="relative min-h-screen text-white">
+        <!-- Map -->
+        <div id="admin-map" class="fixed inset-0 z-0 opacity-60"></div>
+        
+        <!-- Gradient Overlay -->
+        <div class="absolute inset-0 bg-gradient-to-br from-gray-900/90 to-emerald-900/50 z-10"></div>
+        
+        <!-- Content Container -->
+        <div class="relative z-20">
+            <div class="py-10">
+                <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                    <!-- Stats Overview Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <!-- Active Sensors Card -->
+                        <div class="glass-card rounded-lg overflow-hidden shadow-xl border border-emerald-500/20 hover:border-emerald-500/30 transition-all duration-300">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-emerald-500/20 rounded-md p-3">
+                                        <svg class="h-7 w-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dt class="text-sm font-semibold text-gray-200 truncate">
+                                            Active Sensors
+                                        </dt>
+                                        <dd class="flex items-baseline">
+                                            <div class="text-3xl font-bold text-white">
+                                                {{ $activeSensorsCount }}
+                                            </div>
+                                            <div class="ml-2 text-sm text-gray-300">
+                                                Total: {{ $activeSensorsCount + $inactiveSensorsCount }}
+                                            </div>
+                                        </dd>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="ml-2 text-sm text-gray-500">
-                                Total: {{ $activeSensorsCount + $inactiveSensorsCount }}
+                        </div>
+
+                        <!-- Simulation Status Card -->
+                        <div class="glass-card rounded-lg overflow-hidden shadow-xl border border-cyan-500/20 hover:border-cyan-500/30 transition-all duration-300">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-cyan-500/20 rounded-md p-3">
+                                        <svg class="h-7 w-7 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dt class="text-sm font-semibold text-gray-200 truncate">
+                                            Simulation Status
+                                        </dt>
+                                        <dd class="flex items-baseline">
+                                            <div class="text-3xl font-bold text-white">
+                                                @if($simulationStatus)
+                                                    <span class="text-emerald-400">Active</span>
+                                                @else
+                                                    <span class="text-red-400">Inactive</span>
+                                                @endif
+                                            </div>
+                                        </dd>
+                                    </div>
+                                </div>
                             </div>
-                        </dd>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        </div>
 
-        <!-- Simulation Status Card -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-cyan-100 rounded-md p-3">
-                        <svg class="h-6 w-6 text-cyan-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">
-                            Simulation Status
-                        </dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">
-                                @if($simulationStatus)
-                                    <span class="text-green-600">Active</span>
-                                @else
-                                    <span class="text-red-600">Inactive</span>
-                                @endif
+                        <!-- Active Alerts Card -->
+                        <div class="glass-card rounded-lg overflow-hidden shadow-xl border border-yellow-500/20 hover:border-yellow-500/30 transition-all duration-300">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-yellow-500/20 rounded-md p-3">
+                                        <svg class="h-7 w-7 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dt class="text-sm font-semibold text-gray-200 truncate">
+                                            Active Alerts
+                                        </dt>
+                                        <dd class="flex items-baseline">
+                                            <div class="text-3xl font-bold text-white">
+                                                {{ $alertsCount }}
+                                            </div>
+                                        </dd>
+                                    </div>
+                                </div>
                             </div>
-                        </dd>
-                    </div>
-                </div>
-            </div>
-        </div>
+                        </div>
 
-        <!-- Active Alerts Card -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-yellow-100 rounded-md p-3">
-                        <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">
-                            Active Alerts
-                        </dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">
-                                {{ $alertsCount }}
+                        <!-- Admin Users Card -->
+                        <div class="glass-card rounded-lg overflow-hidden shadow-xl border border-purple-500/20 hover:border-purple-500/30 transition-all duration-300">
+                            <div class="px-4 py-5 sm:p-6">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 bg-purple-500/20 rounded-md p-3">
+                                        <svg class="h-7 w-7 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dt class="text-sm font-semibold text-gray-200 truncate">
+                                            Admin Users
+                                        </dt>
+                                        <dd class="flex items-baseline">
+                                            <div class="text-3xl font-bold text-white">
+                                                {{ $adminsCount }}
+                                            </div>
+                                        </dd>
+                                    </div>
+                                </div>
                             </div>
-                        </dd>
+                        </div>
                     </div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Admin Users Card -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="px-4 py-5 sm:p-6">
-                <div class="flex items-center">
-                    <div class="flex-shrink-0 bg-purple-100 rounded-md p-3">
-                        <svg class="h-6 w-6 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                    </div>
-                    <div class="ml-5 w-0 flex-1">
-                        <dt class="text-sm font-medium text-gray-500 truncate">
-                            Admin Users
-                        </dt>
-                        <dd class="flex items-baseline">
-                            <div class="text-2xl font-semibold text-gray-900">
-                                {{ $adminsCount }}
+                    <!-- Main Dashboard Content -->
+                    <div class="glass-card rounded-xl shadow-xl overflow-hidden p-8 border border-white/10">
+                        <div class="flex items-center mb-8">
+                            <h3 class="text-xl font-bold leading-6 text-white">System Overview</h3>
+                            <span class="ml-3 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">ADMIN</span>
+                        </div>
+                        <p class="mt-2 text-base text-gray-200 mb-8">
+                            Monitor and manage all aspects of the air quality dashboard.
+                        </p>
+
+                        <!-- Chart and Recent Readings -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                            <!-- AQI Trend Chart -->
+                            <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-blue-500/20">
+                                <div class="p-6">
+                                    <h3 class="text-lg font-bold leading-6 text-white mb-4">Average AQI Trend (Last 7 Days)</h3>
+                                    <div style="height: 300px;" class="mt-6">
+                                        <canvas id="aqiTrendChart"></canvas>
+                                    </div>
+                                </div>
                             </div>
-                        </dd>
+
+                            <!-- Latest AQI Readings -->
+                            <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-green-500/20">
+                                <div class="p-6">
+                                    <h3 class="text-lg font-bold leading-6 text-white mb-4">Latest AQI Readings</h3>
+                                    
+                                    <div class="overflow-hidden mt-4">
+                                        <table class="min-w-full divide-y divide-gray-600">
+                                            <thead class="bg-gray-800/50">
+                                                <tr>
+                                                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">Sensor</th>
+                                                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">AQI Level</th>
+                                                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">Status</th>
+                                                    <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">Timestamp</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-600">
+                                                @foreach($latestReadings as $reading)
+                                                <tr class="hover:bg-gray-700/30">
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">
+                                                        {{ $reading->sensor->name ?? 'Unknown Sensor' }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                                        {{ $reading->aqi_level }}
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap">
+                                                        @if($reading->aqi_level <= 50)
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-green-500/30 text-green-200">Good</span>
+                                                        @elseif($reading->aqi_level <= 100)
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-yellow-500/30 text-yellow-200">Moderate</span>
+                                                        @elseif($reading->aqi_level <= 150)
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-orange-500/30 text-orange-200">Unhealthy for Sensitive Groups</span>
+                                                        @elseif($reading->aqi_level <= 200)
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-red-500/30 text-red-200">Unhealthy</span>
+                                                        @elseif($reading->aqi_level <= 300)
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-purple-500/30 text-purple-200">Very Unhealthy</span>
+                                                        @else
+                                                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-gray-500/30 text-gray-200">Hazardous</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                                        {{ $reading->created_at->format('M d, Y H:i') }}
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions Section -->
+                        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <!-- Sensor Management Card -->
+                            <div class="glass-card rounded-xl shadow-xl overflow-hidden hover:border-emerald-400/30 transition-all duration-300 border border-emerald-500/20">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-emerald-500/20 p-4 rounded-full">
+                                            <svg class="h-8 w-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                                            </svg>
+                                        </div>
+                                        <h4 class="ml-4 text-xl font-bold text-white">Sensor Network</h4>
+                                    </div>
+                                    <p class="text-gray-200 text-base mb-5">Register and manage simulated sensors.</p>
+                                    <div class="space-y-3">
+                                        <a href="{{ route('admin.sensors') }}" class="block w-full px-5 py-3.5 text-sm font-bold bg-emerald-500/40 hover:bg-emerald-500/60 text-white rounded-md transition-all duration-200 shadow-md hover:shadow-emerald-500/25 border border-emerald-400/30 backdrop-blur-sm transform hover:-translate-y-0.5">
+                                            Manage Sensors
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Simulation Card -->
+                            <div class="glass-card rounded-xl shadow-xl overflow-hidden hover:border-cyan-400/30 transition-all duration-300 border border-cyan-500/20">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-cyan-500/20 p-4 rounded-full">
+                                            <svg class="h-8 w-8 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                            </svg>
+                                        </div>
+                                        <h4 class="ml-4 text-xl font-bold text-white">Data Simulation</h4>
+                                    </div>
+                                    <p class="text-gray-200 text-base mb-5">Configure and control data simulation.</p>
+                                    <div class="space-y-3">
+                                        <a href="{{ route('admin.simulation') }}" class="block w-full px-5 py-3.5 text-sm font-bold bg-cyan-500/40 hover:bg-cyan-500/60 text-white rounded-md transition-all duration-200 shadow-md hover:shadow-cyan-500/25 border border-cyan-400/30 backdrop-blur-sm transform hover:-translate-y-0.5">
+                                            Configure Simulation
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- User Management Card -->
+                            <div class="glass-card rounded-xl shadow-xl overflow-hidden hover:border-purple-400/30 transition-all duration-300 border border-purple-500/20">
+                                <div class="p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-purple-500/20 p-4 rounded-full">
+                                            <svg class="h-8 w-8 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                                            </svg>
+                                        </div>
+                                        <h4 class="ml-4 text-xl font-bold text-white">User Management</h4>
+                                    </div>
+                                    <p class="text-gray-200 text-base mb-5">Manage system administrator accounts.</p>
+                                    <div class="space-y-3">
+                                        <a href="{{ route('admin.users') }}" class="block w-full px-5 py-3.5 text-sm font-bold bg-purple-500/40 hover:bg-purple-500/60 text-white rounded-md transition-all duration-200 shadow-md hover:shadow-purple-500/25 border border-purple-400/30 backdrop-blur-sm transform hover:-translate-y-0.5">
+                                            Manage Users
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Chart and Recent Readings -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <!-- AQI Trend Chart -->
-        <div class="bg-white rounded-lg shadow-md">
-            <div class="p-6">
-                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Average AQI Trend (Last 7 Days)</h3>
-                <div style="height: 300px;">
-                    <canvas id="aqiTrendChart"></canvas>
-                </div>
-            </div>
-        </div>
-
-        <!-- Latest AQI Readings -->
-        <div class="bg-white rounded-lg shadow-md">
-            <div class="p-6">
-                <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Latest AQI Readings</h3>
-                
-                <div class="overflow-hidden">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sensor</th>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">AQI Level</th>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
-                            </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach($latestReadings as $reading)
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                    {{ $reading->sensor->name ?? 'Unknown Sensor' }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {{ $reading->aqi_level }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    @if($reading->aqi_level <= 50)
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Good</span>
-                                    @elseif($reading->aqi_level <= 100)
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Moderate</span>
-                                    @elseif($reading->aqi_level <= 150)
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">Unhealthy for Sensitive Groups</span>
-                                    @elseif($reading->aqi_level <= 200)
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Unhealthy</span>
-                                    @elseif($reading->aqi_level <= 300)
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Very Unhealthy</span>
-                                    @else
-                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-800 text-white">Hazardous</span>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    {{ $reading->created_at->format('M d, Y H:i') }}
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Quick Actions Section -->
-    <div class="mb-6">
-        <div class="bg-white rounded-lg shadow-md p-6">
-            <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Quick Actions</h3>
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <a href="{{ route('admin.sensors') }}" class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700">
-                    Manage Sensors
-                </a>
-                <a href="{{ route('admin.simulation') }}" class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-700">
-                    Configure Simulation
-                </a>
-                <a href="{{ route('admin.alerts') }}" class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-yellow-600 hover:bg-yellow-700">
-                    Alert Settings
-                </a>
-                <a href="{{ route('admin.users') }}" class="inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700">
-                    User Management
-                </a>
             </div>
         </div>
     </div>
 
     <!-- Chart Initialization Script -->
     <script>
+        // Initialize map centered on Colombo
+        var map = L.map('admin-map', {
+            zoomControl: false,
+            attributionControl: false
+        }).setView([6.9271, 79.8612], 12);
+
+        // Add dark tile layer
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; <a href="https://carto.com/">CARTO</a> contributors',
+            subdomains: 'abcd',
+            maxZoom: 18,
+        }).addTo(map);
+        
+        // Add pulsing circle effect
+        var pulseMarker = L.circle([6.9271, 79.8612], {
+            color: '#10b981',
+            fillColor: '#10b981',
+            fillOpacity: 0.4,
+            radius: 2000
+        }).addTo(map);
+        
+        function pulse() {
+            pulseMarker.setRadius(2000);
+            pulseMarker.setStyle({fillOpacity: 0.4});
+            
+            setTimeout(function() {
+                pulseMarker.setRadius(3000);
+                pulseMarker.setStyle({fillOpacity: 0});
+            }, 1000);
+        }
+        
+        // Pulse every 5 seconds
+        setInterval(pulse, 5000);
+        pulse(); // Initial pulse
+
+        // Initialize chart
         document.addEventListener('DOMContentLoaded', function() {
             const ctx = document.getElementById('aqiTrendChart').getContext('2d');
             
@@ -199,11 +304,15 @@
                     datasets: [{
                         label: 'Average AQI',
                         data: data.values,
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        borderColor: 'rgba(59, 130, 246, 1)',
-                        borderWidth: 2,
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        borderColor: 'rgba(96, 165, 250, 1)',
+                        borderWidth: 3,
                         tension: 0.4,
-                        fill: true
+                        fill: true,
+                        pointBackgroundColor: 'rgba(147, 197, 253, 1)',
+                        pointBorderColor: 'rgba(255, 255, 255, 1)',
+                        pointRadius: 5,
+                        pointHoverRadius: 7
                     }]
                 },
                 options: {
@@ -213,16 +322,59 @@
                         tooltip: {
                             mode: 'index',
                             intersect: false,
+                            backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(147, 197, 253, 0.3)',
+                            borderWidth: 1,
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            }
                         },
                         legend: {
                             position: 'top',
+                            labels: {
+                                color: '#fff',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                },
+                                padding: 20
+                            }
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
                             ticks: {
-                                precision: 0
+                                precision: 0,
+                                color: '#e5e7eb',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)',
+                                lineWidth: 1
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#e5e7eb',
+                                font: {
+                                    size: 12,
+                                    weight: 'bold'
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)',
+                                lineWidth: 1
                             }
                         }
                     }
@@ -230,4 +382,4 @@
             });
         });
     </script>
-</div> 
+</div>
