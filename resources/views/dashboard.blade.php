@@ -324,6 +324,108 @@
     </div>
 </div>
 
+<!-- System Overview Section from Admin Dashboard -->
+<div class="glass-card rounded-xl shadow-xl overflow-hidden p-8 border border-white/10 max-w-7xl mx-auto sm:px-6 lg:px-8 mb-10">
+    <div class="flex items-center mb-8">
+        <h3 class="text-xl font-bold leading-6 text-white">System Overview</h3>
+        <span class="ml-3 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">ADMIN</span>
+    </div>
+    <p class="mt-2 text-base text-gray-200 mb-8">
+        Monitor and manage all aspects of the air quality dashboard.
+    </p>
+
+    <!-- Chart and Recent Readings -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- AQI Trend Chart -->
+        <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-blue-500/20 h-full">
+            <div class="p-6">
+                <h3 class="text-lg font-bold leading-6 text-white mb-4">Average AQI Trend (Last 7 Days)</h3>
+                <div style="height: 300px;" class="mt-6">
+                    <canvas id="aqiTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Latest AQI Readings -->
+        <div class="glass-card rounded-lg overflow-hidden shadow-lg border border-green-500/20 h-full">
+            <div class="p-6">
+                <h3 class="text-lg font-bold leading-6 text-white mb-4">Latest AQI Readings</h3>
+                
+                <div class="overflow-x-auto mt-4">
+                    <table class="min-w-full divide-y divide-gray-600">
+                        <thead class="bg-gray-800/50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">Sensor</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">AQI Level</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider">Status</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-bold text-gray-200 uppercase tracking-wider w-48">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-600">
+                            <tr class="hover:bg-gray-700/30">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">
+                                    Colombo Central
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                    45
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-green-500/30 text-green-200">Good</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm font-medium text-gray-100 w-48">
+                                    Jun 15, 2023 08:30
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-700/30">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">
+                                    Dehiwala
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                    72
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-yellow-500/30 text-yellow-200">Moderate</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm font-medium text-gray-100 w-48">
+                                    Jun 15, 2023 08:25
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-700/30">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">
+                                    Nugegoda
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                    110
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-orange-500/30 text-orange-200">Unhealthy for Sensitive Groups</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm font-medium text-gray-100 w-48">
+                                    Jun 15, 2023 08:20
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-700/30">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-white">
+                                    Gampaha
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-100">
+                                    95
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-3 py-1 inline-flex text-xs leading-5 font-bold rounded-full bg-yellow-500/30 text-yellow-200">Moderate</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm font-medium text-gray-100 w-48">
+                                    Jun 15, 2023 08:15
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Map Initialization Script -->
 <script>
     // Initialize map centered on Colombo
@@ -363,5 +465,104 @@
     // Pulse every 5 seconds
     setInterval(pulse, 5000);
     pulse(); // Initial pulse
+</script>
+
+<!-- Chart Initialization Script for AQI Trend -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize chart
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('aqiTrendChart').getContext('2d');
+        
+        // Sample data for chart
+        const data = {
+            labels: ['Jun 9', 'Jun 10', 'Jun 11', 'Jun 12', 'Jun 13', 'Jun 14', 'Jun 15'],
+            values: [65, 72, 68, 85, 78, 62, 70]
+        };
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Average AQI',
+                    data: data.values,
+                    backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                    borderColor: 'rgba(96, 165, 250, 1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: 'rgba(147, 197, 253, 1)',
+                    pointBorderColor: 'rgba(255, 255, 255, 1)',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        backgroundColor: 'rgba(15, 23, 42, 0.8)',
+                        titleColor: '#fff',
+                        bodyColor: '#fff',
+                        borderColor: 'rgba(147, 197, 253, 0.3)',
+                        borderWidth: 1,
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: '#fff',
+                            font: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            padding: 20
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            color: '#e5e7eb',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            lineWidth: 1
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#e5e7eb',
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)',
+                            lineWidth: 1
+                        }
+                    }
+                }
+            }
+        });
+    });
 </script>
 </x-app-layout>
